@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Option Signal Bot — Test UI</title>
+<style>
+  :root {
+    --bg: #eef1f6; --panel: #ffffff; --panel2: #f5f7fb; --card: #ffffff;
+    --border: #dfe4ec; --text: #1e293b; --muted: #64748b;
+    --green: #16a34a; --red: #dc2626; --amber: #d97706; --blue: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 0.3px; }
+  header h1 span { color: var(--green); }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header .hdr-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .mkt-clock {
+    display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600;
+    color: var(--text); background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 11px; white-space: nowrap;
+  }
+  .mkt-clock .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .mkt-clock .dot.open { background: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
+  .mkt-clock .dot.closed { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,0.15); }
+  .mkt-clock .mkt-state { color: var(--muted); font-size: 11.5px; font-weight: 500; }
+  .chip.demo { color: var(--amber); border-color: rgba(217,119,6,0.5); background: rgba(217,119,6,0.08); }
+  .controls {
+    display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 20px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+  select, button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 12px; font-size: 14px; outline: none; cursor: pointer;
+  }
+  select:focus { border-color: var(--blue); }
+  select:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: var(--green); color: #04140a; font-weight: 700; border: none;
+    padding: 10px 22px; border-radius: 8px; font-size: 14px;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  button.primary:disabled { opacity: 0.5; cursor: wait; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .status-line { min-height: 22px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .status-line.error { color: var(--red); }
+  .status-line.loading { color: var(--blue); }
+
+  .signal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 20px;
+  }
+  .withheld {
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.45);
+    color: var(--amber); border-radius: 10px; padding: 10px 14px; font-size: 13px;
+    margin-bottom: 14px; line-height: 1.5;
+  }
+  .signal-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .badge {
+    font-size: 22px; font-weight: 800; padding: 8px 18px; border-radius: 10px; letter-spacing: 0.5px;
+  }
+  .badge.CALL { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.5); }
+  .badge.PUT  { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.5); }
+  .badge.NONE { background: rgba(148,163,184,0.12); color: var(--muted); border: 1px solid var(--border); }
+  .kpis { display: flex; gap: 26px; flex-wrap: wrap; margin-left: auto; }
+  .kpi .k { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; }
+  .kpi .v { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .meter { margin: 18px 0 6px; }
+  .meter .track {
+    position: relative; height: 12px; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(90deg, rgba(239,68,68,0.35), rgba(239,68,68,0.12) 48%, rgba(34,197,94,0.12) 52%, rgba(34,197,94,0.35));
+    border: 1px solid var(--border);
+  }
+  .meter .mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--muted); }
+  .meter .marker {
+    position: absolute; top: -4px; width: 4px; height: 18px; border-radius: 2px;
+    background: #1e293b; transform: translateX(-50%);
+  }
+  .meter .scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .conf-bar { height: 8px; border-radius: 4px; background: var(--border); margin: 10px 0 2px; overflow: hidden; }
+  .conf-bar .fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .chip.live  { color: var(--green); border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.08); }
+
+  .auto-bar { margin-bottom: 14px; }
+  .auto-controls {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .auto-controls select { padding: 6px 10px; font-size: 12.5px; }
+  .auto-controls button { padding: 6px 13px; font-size: 12.5px; font-weight: 600; }
+  .auto-controls .chip { font-size: 12px; }
+  .sym-chip {
+    font-size: 12px; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--fg); cursor: pointer;
+  }
+  .sym-chip.on { background: rgba(37,99,235,0.1); color: #1d4ed8; border-color: rgba(37,99,235,0.5); font-weight: 700; }
+  .sym-chip.err { color: var(--red); border-color: rgba(239,68,68,0.5); }
+
+  .siggrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin-top: 4px; }
+  .sig-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .sig-card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; }
+  .sig-card .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sig-card .badge { font-size: 13px; padding: 4px 10px; }
+  .sig-card .kpis2 { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+  .sig-card .kpis2 b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .sig-card .withheld { font-size: 11.5px; color: var(--amber); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+  .card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); font-weight: 700; }
+  .card .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 6px; }
+  .big.good { color: var(--green); }
+  .big.bad { color: var(--red); }
+  .card .big .sub { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .card .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .card.good { border-color: rgba(34,197,94,0.45); }
+  .card.good .big { color: var(--green); }
+  .card.bad { border-color: rgba(239,68,68,0.45); }
+  .card.bad .big { color: var(--red); }
+  .card .row { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  .card .kpis2 { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .card .kpis2 b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  /* Buy rules checklist */
+  .rule-row { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .rule-row:last-of-type { border-bottom: none; }
+  .rule-mark { width: 18px; text-align: center; font-weight: 800; }
+  .rule-mark.pass { color: var(--green); }
+  .rule-mark.fail { color: var(--red); }
+  .rule-mark.na { color: var(--muted); }
+  .rule-name { font-weight: 600; white-space: nowrap; }
+  .rule-detail { color: var(--muted); font-size: 12px; }
+  .rules-blocks { margin-top: 10px; }
+  .rules-verdict { margin-top: 10px; font-weight: 700; font-size: 13px; }
+  .rules-verdict.ok { color: var(--green); }
+  .rules-verdict.no { color: var(--red); }
+  .agent-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .agent-row .name { font-weight: 600; font-size: 14px; }
+  .agent-row .score { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .bias { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .bias.bullish { color: var(--green); background: rgba(34,197,94,0.12); }
+  .bias.bearish { color: var(--red); background: rgba(239,68,68,0.12); }
+  .bias.neutral { color: var(--muted); background: rgba(148,163,184,0.12); }
+  /* suggested-stocks grid (Market News -> event stories) */
+  .bo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 6px; }
+  .bo-sym { font-size: 16px; font-weight: 800; color: var(--text); }
+  .bo-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .bo-news { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; }
+  .bo-news .head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bo-news .headline { font-size: 12.5px; color: var(--text); margin-top: 6px; line-height: 1.4; }
+  .bo-news .headline b { color: var(--muted); font-weight: 600; }
+  .summary { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.45; }
+  .mini-meter { height: 6px; border-radius: 3px; margin-top: 8px; background: var(--panel2); border: 1px solid var(--border); position: relative; }
+  .mini-meter i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+  .mini-meter i.pos { background: var(--green); left: 50%; }
+  .mini-meter i.neg { background: var(--red); right: 50%; }
+  .mini-meter span { position: absolute; top: -1px; width: 3px; height: 8px; background: #1e293b; }
+
+  h2.section { font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin: 26px 0 12px; }
+
+  /* AI analysis */
+  .ai-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; margin-bottom: 20px; }
+  .ai-hl { font-size: 17px; font-weight: 800; margin: 0 0 10px; }
+  .ai-narr { font-size: 13.5px; color: #334155; line-height: 1.6; margin: 0 0 12px; }
+  .ai-sec { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin: 0 0 4px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 18px; }
+  .tbl caption { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); padding: 8px 0; }
+  .tbl th { text-align: right; font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .tbl th:first-child, .tbl td:first-child { text-align: left; }
+  .tbl td { padding: 7px 8px; border-bottom: 1px dashed rgba(31,43,69,0.6); font-variant-numeric: tabular-nums; text-align: right; }
+  .tbl td:first-child { font-weight: 700; }
+  .tbl tr.major td { background: rgba(56,189,248,0.05); }
+  .tbl td.interp { text-align: left; color: #334155; font-variant-numeric: normal; }
+  .tbl tr.major td.interp { color: var(--blue); font-weight: 700; }
+  .lvl-row { display: flex; gap: 20px; flex-wrap: wrap; margin: 6px 0 16px; }
+  .lvl-box { flex: 1; min-width: 200px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+  .lvl-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .lvl-box .v { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .lvl-box .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .sl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .sl-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--panel2); }
+  .sl-box .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+  .sl-box .v { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .sl-box.ce .v { color: var(--red); } .sl-box.pe .v { color: var(--green); }
+  .sl-box .s { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tabs button {
+    background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 18px; font-size: 13.5px; font-weight: 600;
+  }
+  .tabs button.active { background: var(--blue); color: #04121f; border-color: var(--blue); }
+  .tabs button:hover:not(.active) { color: var(--text); border-color: var(--blue); }
+
+  /* option chain tab */
+  .chain-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
+  .chain-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .chain-tbl thead th {
+    position: sticky; top: 0; background: var(--panel2); z-index: 1;
+    text-align: right; font-size: 10.5px; text-transform: uppercase; color: var(--muted);
+    padding: 8px 8px; border-bottom: 1px solid var(--border);
+  }
+  .chain-tbl thead th:first-child, .chain-tbl tbody td:first-child { text-align: left; }
+  .chain-tbl tbody td {
+    padding: 5px 8px; border-bottom: 1px dashed rgba(31,43,69,0.5);
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .chain-tbl tbody tr.atm td { background: rgba(56,189,248,0.06); }
+  .chain-tbl tbody tr.ce-wall td { background: rgba(239,68,68,0.07); }
+  .chain-tbl tbody tr.pe-wall td { background: rgba(34,197,94,0.07); }
+  .pos-delta { color: var(--green); } .neg-delta { color: var(--red); }
+  .chain-sent-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: help; }
+  .chain-sent-pill.bull { color: var(--green); background: rgba(34,197,94,0.12); }
+  .chain-sent-pill.bear { color: var(--red); background: rgba(239,68,68,0.12); }
+  .chain-sent-pill.neutral { color: var(--amber); background: rgba(251,191,36,0.12); }
+  .chain-sent-pill.na { color: var(--muted); background: var(--panel2); }
+  .chain-sent-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); margin-top: 8px; padding: 0 4px; }
+  .chain-sent-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: -0.5px; }
+  .chain-sent-legend i.bull { background: var(--green); }
+  .chain-sent-legend i.bear { background: var(--red); }
+  .chain-sent-legend i.neutral { background: var(--amber); }
+  /* chain tab: sidebar + chart side by side */
+  .chain-wrap { display: grid; grid-template-columns: 250px 1fr; gap: 16px; align-items: start; }
+  .chain-wrap.full { grid-template-columns: 1fr; }
+  @media (max-width: 980px) { .chain-wrap { grid-template-columns: 1fr; } }
+  .chain-sidebar { display: flex; flex-direction: column; gap: 14px; padding: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; position: relative; }
+  .side-title-row { display: flex; align-items: center; justify-content: space-between; padding-right: 4px; }
+  .side-title { font-size: 14px; font-weight: 800; color: var(--text); }
+  .collapse-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 13px; cursor: pointer; line-height: 1; }
+  .collapse-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .expand-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .expand-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .expand-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .side-sec { display: flex; flex-direction: column; gap: 7px; }
+  .side-label { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+  .side-hint { font-size: 11px; color: var(--muted); }
+  .idx-row { display: flex; align-items: center; gap: 8px; }
+  .nav-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 16px; cursor: pointer; line-height: 1; }
+  .nav-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .idx-pill { flex: 1; display: flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel2); }
+  .idx-badge { width: 24px; height: 24px; border-radius: 50%; background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  .idx-name { font-weight: 700; font-size: 14px; }
+  .mode-btns { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .mode-btns button { flex: 1; padding: 7px 0; background: var(--panel2); border: none; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+  .mode-btns button.on { background: rgba(37,99,235,0.1); color: #1d4ed8; font-weight: 700; }
+  .chain-sidebar select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; }
+  .range-row { display: flex; flex-direction: column; gap: 8px; }
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper input { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 13px; text-align: center; }
+  .stepper button { width: 28px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--text); font-size: 14px; cursor: pointer; }
+  .stepper button:hover { border-color: var(--blue); color: var(--blue); }
+  .atm-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .atm-btns button { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 12px; cursor: pointer; }
+  .atm-btns button.on { background: rgba(37,99,235,0.1); border-color: var(--blue); color: #1d4ed8; font-weight: 700; }
+  .side-sec.sentiment { border-top: 1px solid var(--border); padding-top: 12px; }
+  .chart-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { padding: 6px 12px; background: var(--panel2); border: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .seg button.on { background: rgba(37,99,235,0.1); color: #1d4ed8; font-weight: 700; }
+  .tb-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+  .lot-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: var(--text); font-size: 12.5px; }
+  .switch { width: 34px; height: 18px; border-radius: 9px; background: var(--panel2); border: 1px solid var(--border); position: relative; display: inline-block; }
+  .switch i { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: left 0.15s; }
+  .switch.on { background: rgba(34,197,94,0.35); border-color: var(--green); }
+  .switch.on i { left: 18px; background: var(--green); }
+  .tb-time { white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .dot.live { background: var(--green); box-shadow: 0 0 6px rgba(34,197,94,0.8); }
+  .dot.warn { background: var(--amber); box-shadow: 0 0 6px rgba(251,191,36,0.7); }
+  .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .legend-item { display: inline-flex; align-items: center; }
+  .chain-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .chain-panels .panel { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+  .chain-panels .panel-row { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; }
+  .chain-meta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+  .chain-meta b { color: var(--text); }
+  .sentiment-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel2); }
+  .sentiment-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 8px; }
+  .sentiment-badge.bull { color: var(--green); background: rgba(34,197,94,0.12); }
+  .sentiment-badge.bear { color: var(--red); background: rgba(239,68,68,0.12); }
+  .sentiment-badge.neutral { color: var(--amber); background: rgba(251,191,36,0.12); }
+  .sentiment-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .sentiment-stats b { color: var(--text); }
+  .sentiment-bar-big { flex: 1 1 200px; display: flex; height: 12px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); min-width: 160px; }
+
+  /* about tab */
+  .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--muted); } .kv .v { font-weight: 600; }
+  ul.rationale { list-style: none; padding: 0; margin: 0; }
+  ul.rationale li { font-size: 13.5px; padding: 7px 0; border-bottom: 1px dashed var(--border); color: var(--text); }
+  ul.rationale li:last-child { border-bottom: none; }
+  .warnings .w { font-size: 13px; color: var(--amber); padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .warnings .w:last-child { border-bottom: none; }
+  .empty { color: var(--muted); text-align: center; padding: 50px 0; }
+  .foot { margin-top: 30px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  /* ---- option-chain dashboard (light) ---- */
+  .chart-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px 14px; margin-bottom: 16px;
+  }
+  .chart-tip {
+    position: absolute; top: 10px; left: 90px; z-index: 5;
+    background: #fff; border: 1px solid #dfe4ec; border-radius: 10px;
+    padding: 10px 14px; font-size: 13px; pointer-events: none;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    font-variant-numeric: tabular-nums;
+  }
+  .tt-block { display: flex; flex-direction: column; gap: 4px; }
+  .tt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  .tt-row span { color: var(--muted); }
+  .tt-row b { color: #0f172a; font-weight: 650; text-align: right; white-space: nowrap; }
+  .tt-divider { height: 1px; background: #eef1f6; margin: 8px 0; }
+
+  /* timeline controls */
+  .timeline {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px 14px; margin-bottom: 16px;
+  }
+  .tl-top { display: flex; align-items: center; gap: 18px; -webkit-user-select: none; user-select: none; }
+  .tl-reset {
+    background: #fff; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .tl-reset:hover { border-color: var(--blue); color: var(--blue); }
+  .tl-slider { flex: 1; min-width: 0; }
+  .tl-bubbles { position: relative; height: 28px; }
+  .tl-bubble {
+    position: absolute; transform: translateX(-50%);
+    background: #1f2937; color: #fff; font-size: 12px; font-weight: 600;
+    padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+  }
+  .tl-bubble i {
+    position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px;
+    background: #1f2937; transform: translateX(-50%) rotate(45deg);
+  }
+  .tl-track {
+    position: relative; height: 8px; border-radius: 4px; background: #e3e8f0;
+    cursor: pointer; touch-action: none;
+  }
+  .tl-fill {
+    position: absolute; top: 0; bottom: 0; background: #2563eb; border-radius: 4px;
+  }
+  .tl-handle {
+    position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    border-radius: 50%; background: #2563eb; border: 2px solid #fff;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.35); cursor: grab; touch-action: none;
+  }
+  .tl-handle::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+    margin: -3px 0 0 -3px; border-radius: 50%; background: #fff;
+  }
+  .tl-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 7px; }
+  .tl-ranges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .tl-ranges button {
+    background: #fff; color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 13px; font-size: 12.5px; cursor: pointer;
+  }
+  .tl-ranges button:hover { border-color: var(--blue); color: var(--blue); }
+  .tl-ranges button.on { background: #e8f1ff; border-color: var(--blue); color: var(--blue); font-weight: 700; }
+
+  /* summary cards */
+  .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .dash-card { padding: 16px 18px; }
+  .dash-title {
+    display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700;
+    color: #334155; margin-bottom: 14px;
+  }
+  .hbar { display: flex; flex-direction: column; gap: 12px; }
+  .hbar-row { display: flex; align-items: center; gap: 9px; }
+  .hbar-label { width: 22px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .hbar-track {
+    flex: 1; height: 10px; border-radius: 6px; background: #f1f5f9;
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .hbar-fill { height: 100%; border-radius: 6px; }
+  .hbar-fill.green { background: var(--green); } .hbar-fill.red { background: var(--red); }
+  .hbar-value { font-size: 12.5px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vbar-wrap { display: flex; justify-content: center; gap: 36px; align-items: flex-end; height: 132px; }
+  .vbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+  .vbar-value { font-size: 12.5px; font-weight: 700; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vbar-track {
+    width: 30px; height: 86px; border-radius: 7px; background: #f1f5f9;
+    border: 1px solid var(--border); display: flex; align-items: flex-end; overflow: hidden;
+  }
+  .vbar-fill { width: 100%; border-radius: 7px; }
+  .vbar-fill.green { background: var(--green); } .vbar-fill.red { background: var(--red); }
+  .vbar-label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .pcr-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pcr-legend { display: flex; gap: 16px; font-size: 12px; color: #334155; }
+  .pcr-legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+  .pcr-legend .dot.green { background: var(--green); } .pcr-legend .dot.red { background: var(--red); }
+  .tbl-toggle {
+    background: #fff; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 7px 16px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; margin-bottom: 12px;
+  }
+  .tbl-toggle:hover { border-color: var(--blue); color: var(--blue); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ---------------------------------------------------------------- helpers --
+function fmt(x, d = 0) {
+  if (x === null || x === undefined) return "—";
+  return Number(x).toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
+}
+function sign(x) { return x > 0 ? "+" : ""; }
+
+function meterStyle(score) {
+  // score in [-1,1] -> left% in [0,100]
+  const pct = ((score + 1) / 2) * 100;
+  return { left: pct + "%" };
+}
+
+const BIAS = { bullish: "bullish", bearish: "bearish", neutral: "neutral" };
+
+// ------------------------------------------------------------------ pieces --
+function ScoreMeter({ score }) {
+  return (
+    <div className="meter">
+      <div className="track">
+        <div className="mid" />
+        <div className="marker" style={meterStyle(score)} />
+      </div>
+      <div className="scale"><span>-1 bearish</span><span>0</span><span>+1 bullish</span></div>
+    </div>
+  );
+}
+
+function MiniMeter({ score }) {
+  const pct = Math.abs(score) * 50;
+  return (
+    <div className="mini-meter">
+      {score > 0 && <i className="pos" style={{ width: pct + "%" }} />}
+      {score < 0 && <i className="neg" style={{ width: pct + "%" }} />}
+      <span style={meterStyle(score)} />
+    </div>
+  );
+}
+
+function DirectionBadge({ direction }) {
+  const kind = direction === "BUY CALL" ? "CALL" : direction === "BUY PUT" ? "PUT" : "NONE";
+  return <div className={"badge " + kind}>{direction === "NO TRADE" ? "NO TRADE" : direction}</div>;
+}
+
+function SellerTable({ title, rows, side }) {
+  if (!rows || rows.length === 0) return null;
+  return (
+    <table className="tbl">
+      <caption>{title}</caption>
+      <thead>
+        <tr><th>Strike</th><th>OI</th><th>OI Chg</th><th>{side} Premium</th><th style={{ textAlign: "left" }}>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr key={r.strike} className={r.is_major ? "major" : ""}>
+            <td>{fmt(r.strike)} {side}</td>
+            <td>{oiCr(r.oi)}</td>
+            <td>{(r.oi_change_pct >= 0 ? "+" : "") + r.oi_change_pct.toFixed(1)}%</td>
+            <td>{fmt(r.premium, 2)}</td>
+            <td className="interp">{r.is_major ? "🔥 " : ""}{r.interpretation}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function fmtAge(sec) {
+  if (sec < 60) return sec + "s ago";
+  if (sec < 3600) return Math.round(sec / 60) + "m ago";
+  return Math.round(sec / 3600) + "h ago";
+}
+
+function fmtCountdown(sec) {
+  if (sec >= 60) return Math.floor(sec / 60) + "m " + (sec % 60) + "s";
+  return sec + "s";
+}
+
+function oiCr(v) {
+  if (v >= 1e7) return (v / 1e7).toFixed(2) + " Cr";
+  if (v >= 1e5) return (v / 1e5).toFixed(1) + " L";
+  return Number(v).toLocaleString("en-IN");
+}
+
+function ScalpCard({ s }) {
+  if (!s) return null;
+  const f = v => (v == null ? "—" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 }));
+  const pct = v => (v == null ? "—" : Math.round(v * 100) + "%");
+  const none = s.direction === "NO TRADE";
+  const up = s.direction === "BUY";
+  return (
+    <div className="card scalp">
+      <h2 className="section" style={{ margin: "0 0 12px" }}>⚡ Quick scalp — {f(s.target_points)}-pt target</h2>
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>
+        <div className={"card " + (none ? "" : up ? "good" : "bad")}>
+          <div className="label">{none ? "Setup" : "Scalp direction"}</div>
+          <div className={"big " + (none ? "" : up ? "good" : "bad")}>
+            {none ? "⚪ WAIT" : up ? "🟢 BUY" : "🔴 SELL"}
+          </div>
+          <div className="sub">5-min spot trade · 15–30 min hold</div>
+        </div>
+        <div className="card">
+          <div className="label">Entry (spot)</div>
+          <div className="big">{f(s.entry)}</div>
+          <div className="sub">{s.symbol} · conf {pct(s.confidence)}</div>
+        </div>
+        <div className={"card " + (none ? "" : up ? "good" : "bad")}>
+          <div className="label">Target {none ? "" : (up ? "+" : "−") + f(s.target_points) + " pts"}</div>
+          <div className="big">{f(s.target)}</div>
+          <div className="sub">{f(s.target_points)} pts · R:R {s.risk_reward || "—"}</div>
+        </div>
+        <div className={"card " + (none ? "" : "bad")}>
+          <div className="label">Stop loss</div>
+          <div className="big">{f(s.stop)}</div>
+          <div className="sub">{f(s.stop_points)} pts · {s.stop_basis || "—"}</div>
+        </div>
+      </div>
+      <p className="summary" style={{ margin: "12px 0 0" }}>{s.reason}</p>
+      {s.forecast && (
+        <p className="summary" style={{ margin: "8px 0 0", fontSize: 12.5 }}>
+          5-min model: {s.forecast.direction} · {f(s.forecast.points)} pts ·
+          prob_up {pct(s.forecast.prob_up)} · conf {pct(s.forecast.confidence)} ·
+          predicted close {f(s.forecast.predicted_close)}
+        </p>
+      )}
+      {s.alt && <p className="summary" style={{ margin: "8px 0 0" }}>Alternate: {s.alt.label}</p>}
+      <p className="summary" style={{ margin: "8px 0 0", fontSize: 12.5, color: "var(--muted)" }}>
+        ⏱ {s.exit_rule}
+      </p>
+    </div>
+  );
+}
+
+function AiAnalysis({ a }) {
+  if (!a) return null;
+  const lv = a.levels || {};
+  const sl = a.sl || {};
+  return (
+    <div className="ai-card">
+      <p className="ai-hl">{a.headline}</p>
+      {a.llm_commentary ? (
+        <p className="ai-narr">🔮 <b>[DeepSeek {a.llm_model || ""}]</b> {a.llm_commentary}</p>
+      ) : (a.chain_analysis || a.technical_analysis) ? (
+        <>
+          <p className="ai-sec">Option Chain Analysis</p>
+          <p className="ai-narr">{a.chain_analysis}</p>
+          <p className="ai-sec">Technical Analysis</p>
+          <p className="ai-narr">{a.technical_analysis}</p>
+        </>
+      ) : a.narrative && <p className="ai-narr">{a.narrative}</p>}
+
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(330px, 1fr))" }}>
+        <SellerTable title="CE writers — call sellers above spot" rows={a.ce_sellers} side="CE" />
+        <SellerTable title="PE writers — put sellers below spot" rows={a.pe_sellers} side="PE" />
+      </div>
+
+      <NearStrikesTable rows={a.near_strikes} spot={a.spot} />
+
+      <div className="lvl-row">
+        <div className="lvl-box">
+          <div className="k">Major resistance</div>
+          <div className="v" style={{ color: "var(--red)" }}>{(lv.resistance || []).map(l => fmt(l.strike)).join(", ") || "—"}</div>
+          <div className="s">call OI walls above spot</div>
+        </div>
+        <div className="lvl-box">
+          <div className="k">Major support</div>
+          <div className="v" style={{ color: "var(--green)" }}>{(lv.support || []).map(l => fmt(l.strike)).join(", ") || "—"}</div>
+          <div className="s">put OI walls at/below spot</div>
+        </div>
+        <div className="lvl-box">
+          <div className="k">Price levels (10d)</div>
+          <div className="v" style={{ fontSize: 13.5 }}>H {fmt(lv.price_high_10d)} · L {fmt(lv.price_low_10d)}</div>
+          <div className="s">EMA20 {fmt(lv.ema20)} · EMA50 {fmt(lv.ema50)}</div>
+        </div>
+      </div>
+
+      {a.greeks && <GreeksStrip g={a.greeks} spot={a.spot} />}
+
+      <div className="sl-grid">
+        {sl.ce_seller && (
+          <div className="sl-box ce">
+            <div className="k">CE seller stop-loss</div>
+            <div className="v">above {fmt(sl.ce_seller.level)}</div>
+            <div className="s">{sl.ce_seller.reason}</div>
+          </div>
+        )}
+        {sl.pe_seller && (
+          <div className="sl-box pe">
+            <div className="k">PE seller stop-loss</div>
+            <div className="v">below {fmt(sl.pe_seller.level)}</div>
+            <div className="s">{sl.pe_seller.reason}</div>
+          </div>
+        )}
+      </div>
+
+      <SellerSlMap m={a.seller_sl_map} />
+    </div>
+  );
+}
+
+function NearStrikesTable({ rows, spot }) {
+  if (!rows || rows.length === 0) return null;
+  const atm = rows.find(r => r.atm) || {};
+  const above = rows.filter(r => !r.atm && r.strike > (atm.strike || 0)).length;
+  const below = rows.filter(r => !r.atm && r.strike < (atm.strike || 0)).length;
+  const delta = (v) => v == null ? "—" :
+    (v > 0 ? <span className="pos-delta">+{oiCr(v)}</span> : v < 0 ? <span className="neg-delta">{oiCr(v)}</span> : oiCr(v));
+  return (
+    <div style={{ marginTop: 20 }}>
+      <h2 className="section" style={{ margin: "0 0 4px" }}>Strikes near spot — {below} below · {above} above ATM</h2>
+      <div style={{ fontSize: 11.5, color: "var(--muted)", marginBottom: 8 }}>
+        {fmt(rows[0].strike)} – {fmt(rows[rows.length - 1].strike)} · {rows.length} strikes · sentiment = put-heavy (Bearish) / call-heavy (Bullish) / balanced (Neutral)
+      </div>
+      <div className="chain-scroll">
+        <table className="chain-tbl">
+          <thead>
+            <tr>
+              <th>Strike</th>
+              <th>Sentiment</th>
+              <th>CE OI</th><th>CE ΔOI</th><th>CE LTP</th>
+              <th>PE OI</th><th>PE ΔOI</th><th>PE LTP</th>
+              <th>PCR</th>
+              <th style={{ textAlign: "left" }}>Read</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(r => {
+              const st = r.sentiment || {};
+              const tip = `CE ${oiCr(r.ce_oi)} · PE ${oiCr(r.pe_oi)} · PCR ${r.pcr == null ? "—" : r.pcr.toFixed(2)}`;
+              return (
+                <tr key={r.strike} className={r.atm ? "atm" : ""}>
+                  <td>{fmt(r.strike)}{r.atm ? " ◀ ATM" : ""}</td>
+                  <td><span className={"chain-sent-pill " + (st.cls || "na")} title={tip}>{st.label || "—"}</span></td>
+                  <td>{oiCr(r.ce_oi)}</td>
+                  <td>{delta(r.ce_cioi)}</td>
+                  <td>{r.ce_ltp == null ? "—" : fmt(r.ce_ltp, 2)}</td>
+                  <td>{oiCr(r.pe_oi)}</td>
+                  <td>{delta(r.pe_cioi)}</td>
+                  <td>{r.pe_ltp == null ? "—" : fmt(r.pe_ltp, 2)}</td>
+                  <td>{r.pcr == null ? "—" : r.pcr.toFixed(2)}</td>
+                  <td className="interp">{r.read}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function GreeksStrip({ g, spot }) {
+  const num = (v, d = 0) => (v == null ? "—" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: d }));
+  const netG = g.net_gamma;
+  const gRegime = netG == null ? "—" : (netG > 0 ? "call-gamma dominant · upside pins" : "put-gamma dominant · downside cushioned");
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="k" style={{ marginBottom: 6 }}>Greeks snapshot · Δ / Γ / Θ</div>
+      <div className="lvl-row">
+        <div className="lvl-box">
+          <div className="k">Net delta (writer view)</div>
+          <div className="v" style={{ color: (g.net_delta_lots || 0) >= 0 ? "var(--green)" : "var(--red)", fontSize: 13.5 }}>
+            {(g.net_delta_lots || 0) >= 0 ? "+" : ""}{oiCr(Math.abs(g.net_delta_lots || 0))} lots
+          </div>
+          <div className="s">{(g.net_delta_lots || 0) >= 0 ? "put writing dominates (support)" : "call writing dominates (cap)"}</div>
+        </div>
+        <div className="lvl-box">
+          <div className="k">Gamma balance (CE−PE)</div>
+          <div className="v" style={{ color: (netG || 0) >= 0 ? "var(--green)" : "var(--red)", fontSize: 13.5 }}>{gRegime}</div>
+          <div className="s">Γ balance {num(netG)}</div>
+        </div>
+        <div className="lvl-box">
+          <div className="k">Gamma flip strike</div>
+          <div className="v">{fmt(g.gamma_flip_strike)}</div>
+          <div className="s">{(spot || 0) < (g.gamma_flip_strike || 0) ? "flip above spot → upside room" : "flip below spot → pin zone"}</div>
+        </div>
+        <div className="lvl-box">
+          <div className="k">Theta burn</div>
+          <div className="v" style={{ color: "var(--red)", fontSize: 13.5 }}>{num(g.theta_per_contract, 1)} pts/contract/day</div>
+          <div className="s">ATM Δ {g.atm_call && g.atm_call.delta != null ? g.atm_call.delta.toFixed(2) : "—"} / {g.atm_put && g.atm_put.delta != null ? g.atm_put.delta.toFixed(2) : "—"} · ATM IV {g.atm_iv != null ? (g.atm_iv * 100).toFixed(1) + "%" : "—"}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SellerSlMap({ m }) {
+  if (!m) return null;
+  const entries = [m.ce_seller, m.pe_seller].filter(Boolean);
+  if (!entries.length) return null;
+  const majorIcon = side => (side === "CE" ? "🔴" : "🟢");
+  return (
+    <div style={{ marginTop: 20 }}>
+      <h2 className="section" style={{ margin: "0 0 10px" }}>Seller SL map</h2>
+      <table className="tbl" style={{ marginBottom: 14 }}>
+        <thead>
+          <tr>
+            <th style={{ textAlign: "left" }}>Side</th><th>Main Seller</th>
+            <th>Strongest Position</th><th>Current Defense</th>
+            <th>Likely SL Trigger</th><th>Hard SL Zone</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(e => (
+            <tr key={e.side} className="major">
+              <td style={{ textAlign: "left", fontWeight: 700 }}>{majorIcon(e.side)} {e.side} Seller</td>
+              <td>{fmt(e.strike)} {e.side}</td>
+              <td>{oiCr(e.oi)} OI, {e.oi_change_pct >= 0 ? "+" : ""}{e.oi_change_pct.toFixed(1)}%</td>
+              <td>{fmt(e.defense_low)}-{fmt(e.defense_high)}</td>
+              <td style={{ color: "var(--amber)", fontWeight: 700 }}>{fmt(e.sl_trigger)}</td>
+              <td style={{ color: "var(--red)", fontWeight: 700 }}>{fmt(e.hard_sl)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="sl-grid">
+        {entries.map(e => {
+          const levels = [...e.levels].sort((a, b) => a.level - b.level);
+          return (
+            <div key={"callout-" + e.side} className="sl-box" style={{ borderColor: "rgba(56,189,248,0.4)" }}>
+              <div className="k">{e.side} seller · {fmt(e.strike)} {e.side}</div>
+              <p className="summary" style={{ margin: "6px 0 8px" }}>
+                OI {oiCr(e.oi)} · OI chg {e.oi_change_pct >= 0 ? "+" : ""}{e.oi_change_pct.toFixed(1)}% · premium {fmt(e.premium, 2)}
+              </p>
+              <p className="summary" style={{ margin: "0 0 10px" }}>
+                Flow: <b>{fmt(e.strike)}</b> → <b style={{ color: "var(--amber)" }}>{fmt(e.sl_trigger)}</b> (SL trigger) →
+                {" "}<b style={{ color: "var(--red)" }}>{fmt(e.hard_sl)}</b> (hard SL)
+              </p>
+              {levels.map(lv => (
+                <div key={lv.level} className="kv" style={{ borderBottom: "1px dashed rgba(31,43,69,0.5)" }}>
+                  <span className="k">
+                    {lv.icon === "extreme" ? "🚨" : lv.icon === "hard" ? "🔴" : lv.icon === "trigger" ? "⚠️" : majorIcon(e.side)} {fmt(lv.level)}
+                  </span>
+                  <span className="v" style={{
+                    fontSize: 12.5,
+                    color: lv.tag.includes("HARD") ? "var(--red)" : lv.tag.includes("TRIGGER") ? "var(--amber)" : "var(--text)",
+                  }}>{lv.tag}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AgentCard({ a }) {
+  return (
+    <div className="card">
+      <div className="agent-row">
+        <span className="name">
+          {a.agent.replace(/_/g, " ")}
+          {a.details && a.details.llm && (
+            <span style={{ marginLeft: 8, fontSize: 10, color: "var(--blue)", border: "1px solid rgba(56,189,248,0.5)", borderRadius: 999, padding: "1px 7px", background: "rgba(56,189,248,0.08)" }}>
+              LLM · {a.details.llm_model || "deepseek"}
+            </span>
+          )}
+        </span>
+        <span className={"bias " + (a.bias || "neutral")}>{a.bias}</span>
+      </div>
+      <div className="agent-row">
+        <span className="score" style={{ color: a.score > 0 ? "var(--green)" : a.score < 0 ? "var(--red)" : "var(--muted)" }}>
+          {sign(a.score)}{a.score.toFixed(3)}
+        </span>
+        <span style={{ color: "var(--muted)", fontSize: 12 }}>conf {Math.round(a.confidence * 100)}%</span>
+      </div>
+      <MiniMeter score={a.score} />        <p className="summary">{a.summary}</p>
+        {a.details && a.details.llm_flags && a.details.llm_flags.length > 0 && (
+          <div className="chips" style={{ marginTop: 8 }}>
+            {a.details.llm_flags.map((f, i) => (
+              <span key={i} className="chip" style={{ color: "var(--amber)" }}>{f}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+// ---------------------------------------------------------- chain tab ----
+// ----------------------------------------------------- option chain chart --
+function niceCeil(v) {
+  if (!v || v <= 0) return 1;
+  const exp = Math.floor(Math.log10(v));
+  const base = Math.pow(10, exp);
+  const frac = v / base;
+  const nice = frac <= 1 ? 1 : frac <= 2 ? 2 : frac <= 2.5 ? 2.5 : frac <= 5 ? 5 : 10;
+  return nice * base;
+}
+
+function axisOi(v) {
+  const abs = Math.abs(v);
+  if (abs >= 1e7) return (v / 1e7).toFixed(2).replace(/\.0+$/, "") + "Cr";
+  if (abs >= 1e5) return Math.round(v / 1e5) + "L";
+  return Math.round(v) + "";
+}
+
+function signedOi(v) {
+  if (v == null) return "—";
+  const s = v > 0 ? "+" : "";
+  return s + oiCr(Math.abs(v));
+}
+
+// ---------------------------------------------- dashboard (OI chart) ----
+const SESSION_START = 9 * 60 + 15;   // 9:15 AM
+const SESSION_END = 15 * 60 + 30;    // 3:30 PM
+
+function fmtTime(min) {
+  let h = Math.floor(min / 60), m = min % 60;
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return h + ":" + String(m).padStart(2, "0") + " " + ap;
+}
+
+function fmtOI(v) {
+  if (v == null || isNaN(v)) return "—";
+  const abs = Math.abs(v);
+  if (abs >= 1e7) return (v / 1e7).toFixed(2) + "Cr";
+  if (abs >= 1e5) return (v / 1e5).toFixed(2) + "L";
+  return Math.round(v).toLocaleString("en-IN");
+}
+
+function BarIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="9" width="3" height="5" rx="0.7" fill="#2563eb" />
+      <rect x="6.5" y="5" width="3" height="9" rx="0.7" fill="#2563eb" />
+      <rect x="11" y="2" width="3" height="12" rx="0.7" fill="#2563eb" />
+    </svg>
+  );
+}
+
+function OIBarChart({ chain, strikes, mode, lot, annotations, win }) {
+  const [hover, setHover] = useState(null);
+  const W = 1100, H = 560;
+  const M = { l: 74, r: 18, t: 34, b: 54 };
+  const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
+  const n = strikes.length;
+  const spot = chain.spot;
+  const interval = chain.interval || 50;
+  const atm = Math.round(spot / interval) * interval;
+  const unit = lot > 1 ? " lots" : "";
+
+  const CE = "#16a34a", PE = "#dc2626";
+  const AXIS = "#64748b", GRID = "#e5e7eb";
+
+  const valOf = s => (mode === "change" ? Math.abs(s.cioi) : s.oi) * lot;
+  const maxV = strikes.reduce((m, s) => Math.max(m, s.ce ? valOf(s.ce) : 0, s.pe ? valOf(s.pe) : 0), 0);
+  const yMax = niceCeil(maxV * 1.08);
+  const yTicks = [0, 1, 2, 3, 4, 5].map(i => (yMax * i) / 5);
+  const slot = plotW / n;
+  const bw = Math.max(3, slot * 0.46);
+  const gap = 3;
+  const labelEvery = Math.max(1, Math.ceil(n / 12));
+  const y = v => M.t + plotH - (v / yMax) * plotH;
+  const x = i => M.l + i * slot + slot / 2;
+  const xOf = strike => {
+    const i = strikes.findIndex(s => s.strike === strike);
+    return i >= 0 ? x(i) : null;
+  };
+
+  const bar = (i, side) => {
+    const s = strikes[i];
+    const leg = side === "CE" ? s.ce : s.pe;
+    if (!leg) return null;
+    const color = side === "CE" ? CE : PE;
+    if (mode === "change") {
+      if (!leg.cioi) return null;
+      const h = Math.max(1, (Math.abs(leg.cioi) * lot / yMax) * plotH);
+      const bx = x(i) - (side === "CE" ? bw + gap : 0);
+      return (
+        <g key={side + i}>
+          <rect x={bx} y={y(Math.abs(leg.cioi) * lot)} width={bw} height={h} rx={1.5}
+            fill={leg.cioi > 0 ? color : "none"} stroke={leg.cioi < 0 ? color : "none"} strokeWidth={1.3} />
+        </g>
+      );
+    }
+    if (!leg.oi || leg.oi <= 0) return null;
+    const totalH = (leg.oi * lot / yMax) * plotH;
+    const bx = x(i) - (side === "CE" ? bw + gap : 0);
+    const by = y(leg.oi * lot);
+    const isUp = leg.cioi > 0, isDown = leg.cioi < 0;
+    let chgH = 0;
+    if (mode !== "total" && leg.cioi != null) chgH = Math.min(totalH, (Math.abs(leg.cioi) * lot / yMax) * plotH);
+    return (
+      <g key={side + i}>
+        <rect x={bx} y={by} width={bw} height={totalH} rx={1.5}
+          fill={(isDown && mode !== "total") ? "none" : color}
+          stroke={(isDown && mode !== "total") ? color : "none"} strokeWidth={1.3} />
+        {isUp && mode !== "total" && chgH > 1 && (
+          <rect x={bx} y={by + totalH - chgH} width={bw} height={chgH} rx={1.5}
+            fill={"url(#hatch" + side + ")"} stroke={color} strokeWidth={0.6} />
+        )}
+      </g>
+    );
+  };
+
+  const hov = hover != null ? strikes[hover] : null;
+  const t0 = fmtTime(win ? win.start : SESSION_START);
+  const t1 = fmtTime(win ? win.end : SESSION_END);
+
+  const ttip = (side) => {
+    const leg = side === "CE" ? (hov ? hov.ce : null) : (hov ? hov.pe : null);
+    const name = side === "CE" ? "Call" : "Put";
+    const oi = leg && leg.oi != null ? leg.oi * lot : null;
+    const cioi = leg && leg.cioi != null ? leg.cioi * lot : null;
+    const base = oi != null && cioi != null ? oi - cioi : null;
+    const pct = cioi != null && base > 0 ? Math.round((cioi / base) * 100) : null;
+    const chg = cioi == null ? "—"
+      : (cioi > 0 ? "+" : cioi < 0 ? "-" : "") + fmtOI(Math.abs(cioi))
+        + (pct != null ? " (" + (pct > 0 ? "+" : "") + pct + "%)" : "");
+    return (
+      <div key={side} className="tt-block">
+        <div className="tt-row"><span>{name} OI at {t0}</span><b>{base == null ? "—" : fmtOI(base)}</b></div>
+        <div className="tt-row"><span>{name} OI Chg</span><b>{chg}</b></div>
+        <div className="tt-row"><span>{name} OI at {t1}</span><b>{oi == null ? "—" : fmtOI(oi)}</b></div>
+      </div>
+    );
+  };
+
+  const tag = (strike, label, color, bg) => {
+    const xx = xOf(strike);
+    if (xx == null) return null;
+    return (
+      <g>
+        <line x1={xx} y1={M.t} x2={xx} y2={M.t + plotH} stroke={color} strokeWidth="1.6" strokeDasharray="5 3" opacity="0.8" />
+        <rect x={xx + 4} y={M.t - 11} width={label.length * 7 + 16} height={21} rx={10} fill={bg} stroke={color} strokeWidth="1.2" />
+        <text x={xx + 12} y={M.t + 4} fontSize="12.5" fontWeight="700" fill={color}>{label}</text>
+      </g>
+    );
+  };
+
+  return (
+    <div style={{ position: "relative" }}>
+      {hov && (
+        <div className="chart-tip">
+          {ttip("CE")}
+          <div className="tt-divider" />
+          {ttip("PE")}
+        </div>
+      )}
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", maxHeight: 520, display: "block" }}>
+        <defs>
+          {["CE", "PE"].map(side => (
+            <pattern key={side} id={"hatch" + side} width="4" height="4" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="4" stroke={side === "CE" ? CE : PE} strokeWidth="1.1" />
+            </pattern>
+          ))}
+        </defs>
+        {/* grid + y labels */}
+        {yTicks.map(t => (
+          <g key={t}>
+            <line x1={M.l} y1={y(t)} x2={W - M.r} y2={y(t)} stroke={GRID} strokeWidth="1.2" />
+            <text x={M.l - 10} y={y(t) + 5} textAnchor="end" fontSize="13" fill={AXIS}>{axisOi(t)}{unit ? " " + unit : ""}</text>
+          </g>
+        ))}
+        {/* ATM marker */}
+        {xOf(atm) != null && (
+          <g>
+            <line x1={xOf(atm)} y1={M.t} x2={xOf(atm)} y2={M.t + plotH} stroke="#2563eb" strokeWidth="1.6" strokeDasharray="4 3" opacity="0.7" />
+            <text x={xOf(atm) + 4} y={M.t + 8} fontSize="13.5" fontWeight="700" fill="#1d4ed8">ATM {fmt(atm)}</text>
+          </g>
+        )}
+        {/* annotations: max pain (orange) + spot (dark) */}
+        {annotations && annotations.maxPain && tag(annotations.maxPain, "Max Pain : " + fmt(annotations.maxPain), "#d97706", "#fdf3e3")}
+        {annotations && tag(annotations.spot, "Future : " + fmt(annotations.spot), "#334155", "#eef2f7")}
+        {/* bars */}
+        {strikes.map((s, i) => (
+          <g key={s.strike} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+            {bar(i, "CE")}
+            {bar(i, "PE")}
+          </g>
+        ))}
+        {/* x labels */}
+        {strikes.map((s, i) => (
+          i % labelEvery === 0 ? (
+            <text key={"xl" + i} x={x(i)} y={H - M.b + 20} textAnchor="middle" fontSize="12.5" fill={AXIS}>{fmt(s.strike)}</text>
+          ) : null
+        ))}
+      </svg>
+      {mode !== "change" && (
+        <div className="chart-legend">
+          {[
+            [CE, "solid", "Call OI"],
+            [CE, "hollow", "Call OI Decrease"],
+            [CE, "hatch", "Call OI Increase"],
+            [PE, "solid", "Put OI"],
+            [PE, "hollow", "Put OI Decrease"],
+            [PE, "hatch", "Put OI Increase"],
+          ].map(([c, kind, label]) => (
+            <span key={label} className="legend-item">
+              <span style={{
+                display: "inline-block", width: 11, height: 11, marginRight: 5, verticalAlign: -2,
+                background: kind === "hatch" ?
+                  `repeating-linear-gradient(45deg, ${c} 0 2px, transparent 2px 4px)` :
+                  (kind === "hollow" ? "transparent" : c),
+                border: kind === "hollow" ? "1.5px solid " + c : "none",
+              }} />
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
+      {mode === "change" && (
+        <div className="chart-legend">
+          <span className="legend-item"><span style={{ display: "inline-block", width: 11, height: 11, marginRight: 5, verticalAlign: -2, background: CE }} />OI Increase</span>
+          <span className="legend-item"><span style={{ display: "inline-block", width: 11, height: 11, marginRight: 5, verticalAlign: -2, background: PE }} />OI Decrease</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChainPanels({ strikes, lot }) {
+  let ceTot = 0, peTot = 0, ceChg = 0, peChg = 0;
+  for (const s of strikes) {
+    if (s.ce) { ceTot += s.ce.oi; ceChg += s.ce.cioi; }
+    if (s.pe) { peTot += s.pe.oi; peChg += s.pe.cioi; }
+  }
+  ceTot *= lot; peTot *= lot; ceChg *= lot; peChg *= lot;
+  const pcr = peTot > 0 && ceTot > 0 ? peTot / ceTot : 0;
+  const tot = ceTot + peTot || 1;
+  const cePct = (ceTot / tot) * 100, pePct = (peTot / tot) * 100;
+  const r = 26, C = 2 * Math.PI * r;
+  const chgMax = Math.max(Math.abs(ceChg), Math.abs(peChg), 1);
+  const oiMax = Math.max(ceTot, peTot, 1);
+  const unit = lot > 1 ? " lots" : "";
+  return (
+    <div className="dash-cards">
+      <div className="card dash-card">
+        <div className="dash-title"><BarIcon /> Open Interest Change</div>
+        <div className="hbar">
+          <div className="hbar-row">
+            <span className="hbar-label">CE</span>
+            <div className="hbar-track">
+              <div className="hbar-fill green" style={{ width: (Math.abs(ceChg) / chgMax) * 100 + "%" }} />
+            </div>
+            <span className="hbar-value">{signedOi(ceChg)}{unit}</span>
+          </div>
+          <div className="hbar-row">
+            <span className="hbar-label">PE</span>
+            <div className="hbar-track">
+              <div className="hbar-fill red" style={{ width: (Math.abs(peChg) / chgMax) * 100 + "%" }} />
+            </div>
+            <span className="hbar-value">{signedOi(peChg)}{unit}</span>
+          </div>
+        </div>
+      </div>
+      <div className="card dash-card">
+        <div className="dash-title"><BarIcon /> Total Open Interest</div>
+        <div className="vbar-wrap">
+          <div className="vbar">
+            <span className="vbar-value">{oiCr(ceTot)}{unit}</span>
+            <div className="vbar-track"><div className="vbar-fill green" style={{ height: (ceTot / oiMax) * 100 + "%" }} /></div>
+            <span className="vbar-label">CE</span>
+          </div>
+          <div className="vbar">
+            <span className="vbar-value">{oiCr(peTot)}{unit}</span>
+            <div className="vbar-track"><div className="vbar-fill red" style={{ height: (peTot / oiMax) * 100 + "%" }} /></div>
+            <span className="vbar-label">PE</span>
+          </div>
+        </div>
+      </div>
+      <div className="card dash-card">
+        <div className="dash-title"><BarIcon /> Put/Call Ratio</div>
+        <div className="pcr-wrap">
+          <svg width={84} height={84} viewBox="0 0 84 84">
+            <circle cx="42" cy="42" r={r} fill="none" stroke="#eef1f6" strokeWidth="13" />
+            <circle cx="42" cy="42" r={r} fill="none" stroke="#16a34a" strokeWidth="13"
+              strokeDasharray={`${(cePct / 100) * C} ${C}`} strokeDashoffset={C / 4} transform="rotate(-90 42 42)" />
+            <circle cx="42" cy="42" r={r} fill="none" stroke="#dc2626" strokeWidth="13"
+              strokeDasharray={`${(pePct / 100) * C} ${C}`} strokeDashoffset={-(cePct / 100) * C + C / 4} transform="rotate(-90 42 42)" />
+            <text x="42" y="39" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">{pcr.toFixed(2)}</text>
+            <text x="42" y="53" textAnchor="middle" fontSize="9" fill="#64748b">PCR</text>
+          </svg>
+          <div className="pcr-legend">
+            <span><i className="dot green" />CE {Math.round(cePct)}%</span>
+            <span><i className="dot red" />PE {Math.round(pePct)}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SentimentBar({ strikes }) {
+  let ceTot = 0, peTot = 0;
+  for (const s of strikes) {
+    if (s.ce) ceTot += s.ce.oi;
+    if (s.pe) peTot += s.pe.oi;
+  }
+  const tot = ceTot + peTot || 1;
+  const cePct = (ceTot / tot) * 100, pePct = (peTot / tot) * 100;
+  const pcr = peTot > 0 && ceTot > 0 ? peTot / ceTot : 0;
+  const lean = pcr > 1.1 ? "Bearish OI (puts heavy)" : pcr < 0.9 ? "Bullish OI (calls heavy)" : "Balanced OI";
+  return (
+    <div>
+      <div style={{ display: "flex", height: 10, borderRadius: 5, overflow: "hidden", border: "1px solid var(--border)" }}>
+        <div style={{ width: cePct + "%", background: "var(--green)" }} />
+        <div style={{ width: pePct + "%", background: "var(--red)" }} />
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, marginTop: 6, color: "var(--muted)" }}>
+        <span style={{ color: "var(--green)" }}>CE {Math.round(cePct)}%</span>
+        <span style={{ color: "var(--red)" }}>PE {Math.round(pePct)}%</span>
+      </div>
+      <div style={{ fontSize: 12, marginTop: 6, color: "var(--text)" }}>
+        PCR <b>{pcr.toFixed(2)}</b> · <span style={{ color: "var(--amber)" }}>{lean}</span>
+      </div>
+    </div>
+  );
+}
+
+function SentimentBanner({ strikes, spot }) {
+  let ceTot = 0, peTot = 0, ceChg = 0, peChg = 0;
+  let walls = [];
+  for (const s of strikes) {
+    if (s.ce) { ceTot += s.ce.oi; ceChg += (s.ce.cioi || 0); walls.push({ strike: s.strike, side: "CE", oi: s.ce.oi }); }
+    if (s.pe) { peTot += s.pe.oi; peChg += (s.pe.cioi || 0); walls.push({ strike: s.strike, side: "PE", oi: s.pe.oi }); }
+  }
+  const tot = ceTot + peTot || 1;
+  const cePct = (ceTot / tot) * 100, pePct = (peTot / tot) * 100;
+  const pcr = peTot > 0 && ceTot > 0 ? peTot / ceTot : 0;
+  walls.sort((a, b) => b.oi - a.oi);
+  const wall1 = walls[0], wall2 = walls[1];
+  let verdict = "NEUTRAL", cls = "neutral", note = "Balanced OI — no strong lean";
+  if (pcr >= 1.2) { verdict = "BEARISH"; cls = "bear"; note = "Put OI dominant (PCR " + pcr.toFixed(2) + ") — traders positioned for downside"; }
+  else if (pcr >= 1.05) { verdict = "MILD BEARISH"; cls = "bear"; note = "Slightly heavy put OI"; }
+  else if (pcr <= 0.8) { verdict = "BULLISH"; cls = "bull"; note = "Call OI dominant (PCR " + pcr.toFixed(2) + ") — traders positioned for upside"; }
+  else if (pcr <= 0.95) { verdict = "MILD BULLISH"; cls = "bull"; note = "Slightly heavy call OI"; }
+  const chg = ceChg + peChg;
+  if (chg > 0 && ceChg > peChg && verdict.indexOf("BULL") < 0) { verdict = "BULLISH"; cls = "bull"; note = "Call OI adding faster — buying momentum building"; }
+  else if (chg < 0 && peChg < ceChg && verdict.indexOf("BEAR") < 0) { verdict = "BEARISH"; cls = "bear"; note = "Put OI adding faster — selling momentum building"; }
+  const wallTxt = wall1 ? (wall1.side + " " + wall1.strike + " (" + Math.round(wall1.oi / 1000) + "k)") : "—";
+  const wallTxt2 = wall2 ? (wall2.side + " " + wall2.strike + " (" + Math.round(wall2.oi / 1000) + "k)") : "—";
+  return (
+    <div className="sentiment-banner">
+      <span className={"sentiment-badge " + cls}>{verdict}</span>
+      <div className="sentiment-bar-big">
+        <div style={{ width: cePct + "%", background: "var(--green)" }} title={"CE " + Math.round(cePct) + "%"} />
+        <div style={{ width: pePct + "%", background: "var(--red)" }} title={"PE " + Math.round(pePct) + "%"} />
+      </div>
+      <div className="sentiment-stats">
+        <span>PCR <b>{pcr.toFixed(2)}</b></span>
+        <span>CE OI <b>{Math.round(ceTot / 1000)}k</b></span>
+        <span>PE OI <b>{Math.round(peTot / 1000)}k</b></span>
+        <span>OI walls <b>{wallTxt}</b> / <b>{wallTxt2}</b></span>
+        <span>{note}</span>
+      </div>
+    </div>
+  );
+}
+
+function ChainSidebar({ symbols, symbol, onSymbol, chain, expiry, onExpiry, minK, maxK, setMinK, setMaxK, atmWin, setAtmWin, interval, full, setFull }) {
+  const names = (symbols || []).map(s => s.name);
+  const idx = Math.max(0, names.indexOf(symbol));
+  const cycle = d => onSymbol(names[(idx + d + names.length) % names.length]);
+  const step = interval || 50;
+  const bump = (which, d) => (which === "min" ? setMinK(minK + d * step) : setMaxK(maxK + d * step));
+  const fmtExp = e => e ? e.replace(/-/g, " ") : "";
+  return (
+    <div className="chain-sidebar">
+      <div className="side-title-row">
+        <div className="side-title">Settings</div>
+        <button className="collapse-btn" title="Collapse sidebar" onClick={() => setFull(true)}>«</button>
+      </div>
+      <div className="side-sec">
+        <div className="side-label">Index</div>
+        <div className="idx-row">
+          <button className="nav-btn" onClick={() => cycle(-1)}>‹</button>
+          <div className="idx-pill">
+            <span className="idx-badge">{Math.round(step)}</span>
+            <span className="idx-name">{symbol}</span>
+          </div>
+          <button className="nav-btn" onClick={() => cycle(1)}>›</button>
+        </div>
+      </div>
+      <div className="side-sec">
+        <div className="side-label">Expiry</div>
+        <select value={expiry || ""} onChange={e => onExpiry(e.target.value)}>
+          {(chain && chain.expiries || []).map(e => <option key={e} value={e}>{fmtExp(e)}</option>)}
+        </select>
+        <div className="side-hint">live data · nearest expiry</div>
+      </div>
+      <div className="side-sec">
+        <div className="side-label">Min / Max range</div>
+        <div className="range-row">
+          <div className="stepper">
+            <button onClick={() => bump("min", -1)}>−</button>
+            <input type="number" value={minK} onChange={e => setMinK(Number(e.target.value) || 0)} />
+            <button onClick={() => bump("min", 1)}>+</button>
+          </div>
+          <div className="stepper">
+            <button onClick={() => bump("max", -1)}>−</button>
+            <input type="number" value={maxK} onChange={e => setMaxK(Number(e.target.value) || 0)} />
+            <button onClick={() => bump("max", 1)}>+</button>
+          </div>
+        </div>
+      </div>
+      <div className="side-sec">
+        <div className="side-label">Strikes above-below ATM</div>
+        <div className="atm-btns">
+          {[["all", "All"], ["atm", "ATM"], [5, "5"], [6, "6"], [8, "8"], [10, "10"], [20, "20"]].map(([v, lbl]) => (
+            <button key={v} className={atmWin === v ? "on" : ""} onClick={() => setAtmWin(v)}>{lbl}</button>
+          ))}
+        </div>
+      </div>
+      <div className="side-sec sentiment">
+        <div className="side-label">Market Sentiment (based on OI)</div>
+        <SentimentBar strikes={chain ? chain.strikes : []} />
+      </div>
+    </div>
+  );
+}
+
+function TimelineControls({ win, setWin }) {
+  const trackRef = useRef(null);
+  const drag = useRef(null);
+  const span = SESSION_END - SESSION_START;
+  const pct = v => ((v - SESSION_START) / span) * 100;
+
+  const posFromEvent = e => {
+    const r = trackRef.current.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    return Math.round(SESSION_START + p * span);
+  };
+  const move = (which, v) => {
+    setWin(w => which === "start"
+      ? { ...w, start: Math.max(SESSION_START, Math.min(v, w.end - 5)) }
+      : { ...w, end: Math.min(SESSION_END, Math.max(v, w.start + 5)) });
+  };
+  const onDown = (which, e) => {
+    drag.current = which;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* synthetic/test events */ }
+    move(which, posFromEvent(e));
+  };
+  const onMove = (which, e) => { if (drag.current === which) move(which, posFromEvent(e)); };
+  const onUp = () => { drag.current = null; };
+
+  const nowMin = () => {
+    const d = new Date();
+    return Math.min(SESSION_END, Math.max(SESSION_START, d.getHours() * 60 + d.getMinutes()));
+  };
+  const presets = [
+    [3, "Last 3 min"], [5, "Last 5 min"], [10, "Last 10 min"], [15, "Last 15 min"],
+    [30, "Last 30 min"], [60, "Last 1 hr"], [120, "Last 2 hr"], [180, "Last 3 hr"],
+  ];
+  const apply = s => { const e = nowMin(); setWin({ start: Math.max(SESSION_START, e - s), end: e }); };
+  const isActive = s => { const e = nowMin(); return win.end === e && win.start === Math.max(SESSION_START, e - s); };
+  const isAll = win.start <= SESSION_START && win.end >= SESSION_END;
+
+  return (
+    <div className="timeline">
+      <div className="tl-top">
+        <button className="tl-reset" onClick={() => setWin({ start: SESSION_START, end: SESSION_END })} title="Reset time range">↺ Reset</button>
+        <div className="tl-slider">
+          <div className="tl-bubbles">
+            <span className="tl-bubble" style={{ left: pct(win.start) + "%" }}>{fmtTime(win.start)}<i /></span>
+            <span className="tl-bubble" style={{ left: pct(win.end) + "%" }}>{fmtTime(win.end)}<i /></span>
+          </div>
+          <div className="tl-track" ref={trackRef}
+            onPointerDown={e => {
+              const v = posFromEvent(e);
+              move(Math.abs(v - win.start) <= Math.abs(v - win.end) ? "start" : "end", v);
+            }}>
+            <div className="tl-fill" style={{ left: pct(win.start) + "%", right: (100 - pct(win.end)) + "%" }} />
+            <div className="tl-handle" style={{ left: pct(win.start) + "%" }}
+              onPointerDown={e => onDown("start", e)} onPointerMove={e => onMove("start", e)}
+              onPointerUp={onUp} onPointerCancel={onUp} />
+            <div className="tl-handle" style={{ left: pct(win.end) + "%" }}
+              onPointerDown={e => onDown("end", e)} onPointerMove={e => onMove("end", e)}
+              onPointerUp={onUp} onPointerCancel={onUp} />
+          </div>
+          <div className="tl-scale"><span>{fmtTime(SESSION_START)}</span><span>{fmtTime(SESSION_END)}</span></div>
+        </div>
+      </div>
+      <div className="tl-ranges">
+        {presets.map(([s, lbl]) => (
+          <button key={lbl} className={isActive(s) ? "on" : ""} onClick={() => apply(s)}>{lbl}</button>
+        ))}
+        <button className={isAll ? "on" : ""} onClick={() => setWin({ start: SESSION_START, end: SESSION_END })}>All</button>
+      </div>
+    </div>
+  );
+}
+
+// Per-strike sentiment from the CE vs PE OI balance at that strike, using the
+// same convention as the banner/sidebar (put-heavy = Bearish, call-heavy =
+// Bullish, balanced = Neutral).
+function strikeSentiment(s) {
+  const ce = (s.ce && s.ce.oi) || 0;
+  const pe = (s.pe && s.pe.oi) || 0;
+  if (ce <= 0 && pe <= 0) {
+    return { key: "na", label: "—", cls: "na", tip: "No OI at this strike" };
+  }
+  const peShare = pe / (ce + pe);
+  const pct = Math.round(peShare * 100);
+  const ceTxt = oiCr(ce), peTxt = oiCr(pe);
+  const base = `CE ${ceTxt} · PE ${peTxt} (PE ${pct}%)`;
+  if (peShare > 0.55) {
+    return { key: "bear", label: "Bearish", cls: "bear", tip: base + " — put OI dominates, sellers positioned for downside" };
+  }
+  if (peShare < 0.45) {
+    return { key: "bull", label: "Bullish", cls: "bull", tip: base + " — call OI dominates, buyers positioned for upside" };
+  }
+  return { key: "neutral", label: "Neutral", cls: "neutral", tip: base + " — balanced CE/PE OI" };
+}
+
+function ChainTab({ symbol, auto, symbols, onSymbol }) {
+  const provider = "upstox";  // only data source
+  const [chain, setChain] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [mode, setMode] = useState("both");
+  const [showLot, setShowLot] = useState(false);
+  const [expiry, setExpiry] = useState(null);
+  const [minK, setMinK] = useState(null);
+  const [maxK, setMaxK] = useState(null);
+  const [atmWin, setAtmWin] = useState(6);  // 6 strikes up & down of ATM by default
+  const [full, setFull] = useState(true);
+  const [showTable, setShowTable] = useState(true);
+  const [win, setWin] = useState({ start: SESSION_START, end: SESSION_END });
+
+  const load = async () => {
+    setLoading(true); setError(null);
+    try {
+      const q = new URLSearchParams({ symbol, provider, refresh: "1" });
+      if (expiry) q.set("expiry", expiry);
+      const res = await fetch("/api/chain?" + q, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
+      setChain(data);
+      if (minK == null || maxK == null) {
+        const ks = data.strikes.map(s => s.strike);
+        setMinK(Math.min(...ks)); setMaxK(Math.max(...ks));
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { setMinK(null); setMaxK(null); }, [symbol]);
+  useEffect(() => { load(); }, [symbol, expiry]);
+  // live polling: refresh the chain on the selected cadence (2s / 30s / 60s / 5min)
+  useEffect(() => {
+    if (auto === "off") return;
+    const id = setInterval(load, Number(auto) * 1000);
+    return () => clearInterval(id);
+  }, [auto, symbol, expiry]);
+
+  if (loading && !chain) return <div className="empty">Loading option chain…</div>;
+  if (error && !chain) return <div className="empty" style={{ color: "var(--red)" }}>⚠ {error}</div>;
+  if (!chain) return <div className="empty">No chain loaded.</div>;
+
+  const interval = chain.interval || 50;
+  const atm = Math.round(chain.spot / interval) * interval;
+  const lot = showLot ? (chain.lot_size || 1) : 1;
+
+  let strikes = chain.strikes.filter(s => s.strike >= (minK || 0) && s.strike <= (maxK || Infinity));
+  if (atmWin !== "all") {
+    const k = atmWin === "atm" ? 1 : atmWin;
+    strikes = strikes.filter(s => Math.abs(s.strike - atm) <= k * interval);
+  }
+
+  const maxCe = strikes.reduce((m, s) => (s.ce && s.ce.oi > m ? s.ce.oi : m), 0);
+  const maxPe = strikes.reduce((m, s) => (s.pe && s.pe.oi > m ? s.pe.oi : m), 0);
+  const ts = chain.timestamp ? chain.timestamp.replace("T", " ").slice(0, 16) : "";
+
+  return (
+    <div className={"chain-wrap" + (full ? " full" : "")}>
+      {!full && (
+        <ChainSidebar
+          symbols={symbols} symbol={symbol} onSymbol={onSymbol}
+          chain={chain} expiry={expiry} onExpiry={setExpiry}
+          minK={minK} maxK={maxK} setMinK={setMinK} setMaxK={setMaxK}
+          atmWin={atmWin} setAtmWin={setAtmWin} interval={interval}
+          full={full} setFull={setFull}
+        />
+      )}
+      <div className="chain-main">
+        {full && (
+          <div className="expand-bar">
+            <button className="expand-btn" onClick={() => setFull(false)}>☰ Settings</button>
+            <span className="side-hint">chart at full width — use Settings for strike range / expiry / ATM window</span>
+          </div>
+        )}
+        <div className="chain-meta">
+          <span><b>{chain.symbol}</b> spot <b>{fmt(chain.spot, 2)}</b></span>
+          <span>expiry <b>{chain.expiry}</b></span>
+          <span>{strikes.length}/{chain.num_strikes} strikes · interval <b>{fmt(interval)}</b></span>
+          <span>source <b>{chain.source}</b></span>
+          {chain.data_cache && chain.data_cache.cached && <span>cached · {fmtAge(chain.data_cache.age_seconds)}</span>}
+          {chain.feed && chain.feed.live && (
+            <span className="chip live">⚡ LIVE FEED · {fmtAge(chain.feed.age_seconds)}</span>
+          )}
+          {chain.feed && !chain.feed.live && (
+            <span className="chip">feed: {chain.feed.error ? "offline" : "warming"}</span>
+          )}
+        </div>
+        <SentimentBanner strikes={strikes} spot={chain.spot} />
+        <div className="chart-card">
+          <div className="chart-toolbar">
+            <div className="seg">
+              {[["both", "OI Change+Total"], ["change", "OI Change"], ["total", "Total OI"]].map(([v, lbl]) => (
+                <button key={v} className={mode === v ? "on" : ""} onClick={() => setMode(v)}>{lbl}</button>
+              ))}
+            </div>
+            <div className="tb-right">
+              <label className="lot-toggle">
+                <span>Show Lot</span>
+                <span className={"switch" + (showLot ? " on" : "")} onClick={() => setShowLot(!showLot)}><i /></span>
+              </label>
+              {ts && <span className="tb-time">🕒 {ts}</span>}
+              <span className="dot live" title={"source: " + chain.source} />
+            </div>
+          </div>
+          <OIBarChart chain={chain} strikes={strikes} mode={mode} lot={lot} annotations={{ maxPain: chain.max_pain, spot: chain.spot }} win={win} />
+        </div>
+
+        <TimelineControls win={win} setWin={setWin} />
+        <ChainPanels strikes={strikes} lot={lot} />
+
+        <button className="tbl-toggle" onClick={() => setShowTable(!showTable)}>
+          {showTable ? "Hide" : "Show"} strike table {showTable ? "▴" : "▾"}
+        </button>
+        {showTable && (
+        <>
+        <div className="chain-scroll">
+          <table className="chain-tbl">
+            <thead>
+              <tr>
+                <th>Strike</th>
+                <th>Sentiment</th>
+                <th>CE OI</th><th>CE ΔOI</th><th>CE LTP</th><th>CE Δ</th><th>CE Γ</th>
+                <th>PE OI</th><th>PE ΔOI</th><th>PE LTP</th><th>PE Δ</th><th>PE Γ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {strikes.map(s => {
+                const cls = [
+                  s.strike === atm ? "atm" : "",
+                  s.ce && s.ce.oi >= maxCe ? "ce-wall" : "",
+                  s.pe && s.pe.oi >= maxPe ? "pe-wall" : "",
+                ].filter(Boolean).join(" ");
+                const st = strikeSentiment(s);
+                const delta = (v) => v == null ? "—" :
+                  (v > 0 ? <span className="pos-delta">+{oiCr(v)}</span> : v < 0 ? <span className="neg-delta">{oiCr(v)}</span> : oiCr(v));
+                const fmtG = (g) => g == null ? "—" : (Math.abs(g) >= 0.001 ? g.toFixed(3) : g.toExponential(1));
+                const oiv = v => oiCr((v || 0) * lot) + (lot > 1 ? " lots" : "");
+                return (
+                  <tr key={s.strike} className={cls}>
+                    <td>{fmt(s.strike)}</td>
+                    <td><span className={"chain-sent-pill " + st.cls} title={st.tip}>{st.label}</span></td>
+                    <td>{s.ce ? oiv(s.ce.oi) : "—"}</td>
+                    <td>{s.ce ? delta(s.ce.cioi) : "—"}</td>
+                    <td>{s.ce ? fmt(s.ce.ltp, 2) : "—"}</td>
+                    <td>{s.ce && s.ce.greeks ? s.ce.greeks.delta.toFixed(2) : "—"}</td>
+                    <td>{s.ce && s.ce.greeks ? fmtG(s.ce.greeks.gamma) : "—"}</td>
+                    <td>{s.pe ? oiv(s.pe.oi) : "—"}</td>
+                    <td>{s.pe ? delta(s.pe.cioi) : "—"}</td>
+                    <td>{s.pe ? fmt(s.pe.ltp, 2) : "—"}</td>
+                    <td>{s.pe && s.pe.greeks ? s.pe.greeks.delta.toFixed(2) : "—"}</td>
+                    <td>{s.pe && s.pe.greeks ? fmtG(s.pe.greeks.gamma) : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="chain-sent-legend">
+          <span><i className="bull" />Bullish · call OI heavy</span>
+          <span><i className="neutral" />Neutral · CE/PE balanced</span>
+          <span><i className="bear" />Bearish · put OI heavy</span>
+        </div>
+        </>
+        )}
+        {chain.warnings && chain.warnings.length > 0 && (
+          <div className="card warnings" style={{ marginTop: 12 }}>
+            {chain.warnings.map((w, i) => <div key={i} className="w">⚠ {w}</div>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------- about tab ----
+function AboutTab({ meta, status }) {
+  const w = meta ? meta.weights : {};
+  const t = meta ? meta.thresholds : {};
+  const ds = meta ? meta.deepseek : {};
+  return (
+    <div className="about-grid">
+      <div className="card">
+        <h3>Engine</h3>
+        <div className="kv"><span className="k">Agent weights</span><span className="v">
+          {Object.entries(w).map(([k, v]) => k.replace(/_/g, " ") + " " + Math.round(v * 100) + "%").join(" · ")}
+        </span></div>
+        <div className="kv"><span className="k">BUY CALL score ≥</span><span className="v">{t.buy_call}</span></div>
+        <div className="kv"><span className="k">BUY PUT score ≤</span><span className="v">{t.buy_put}</span></div>
+        <div className="kv"><span className="k">Min confidence</span><span className="v">{Math.round((status ? status.min_confidence : 0.8) * 100)}%</span></div>
+      </div>
+      <div className="card">
+        <h3>Data & polling</h3>
+        <div className="kv"><span className="k">Live refresh</span><span className="v">every {status ? status.poll_seconds : 300}s</span></div>
+        <div className="kv"><span className="k">DeepSeek</span><span className="v">{ds.enabled ? "enabled · " + ds.model : "off (deterministic)"}</span></div>
+        {status && Object.entries(status.cache || {}).map(([sym, info]) => (
+          <div className="kv" key={sym}><span className="k">{sym}</span>
+            <span className="v">{info.source} · {fmtAge(info.age_seconds)}</span></div>
+        ))}
+        {(!status || !Object.keys(status.cache || {}).length) && (
+          <div className="kv"><span className="k">cache</span><span className="v">warming…</span></div>
+        )}
+      </div>
+      <div className="card">
+        <h3>How it works</h3>
+        <p className="summary" style={{ marginTop: 6 }}>
+          Six agents analyze the option chain, daily candles and the live
+          5-minute session: chain data, candlestick patterns, option-chain
+          metrics (PCR, max pain, OI walls, IV), technical indicators
+          (EMA/RSI/MACD/Bollinger), option-seller positioning (change-in-OI)
+          and intraday momentum (5-min move vs ATR, range breakout, volume).
+          The momentum agent reads the LIVE spot and fires on an EARLY
+          breakout of the last hour's range — so the bot leans with a move
+          as it starts, instead of confirming it after it has finished.
+          Their votes are weighted into a composite score in [-1, +1]. A
+          BUY CALL / BUY PUT is only emitted when the score is strong enough
+          AND confidence is at least 50%; otherwise the signal is withheld as
+          NO TRADE.
+        </p>
+      </div>
+      <div className="card">
+        <h3>Notes</h3>
+        <p className="summary" style={{ marginTop: 6 }}>
+          Upstox is the only data source. The server's background agent refreshes
+          live market data every 5 minutes and retrains the live model, so signals
+          and the next-candle forecast stay current automatically. Option buying
+          carries total-loss risk. Educational tool only.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// -------------------------------------------------- indian market clock --
+// All market times are shown in IST (UTC+5:30). Server timestamps with an
+// explicit offset parse directly; naive timestamps (e.g. candle times from
+// Upstox) are assumed to already be IST.
+function parseIST(iso) {
+  const s = String(iso || "").trim().replace(" ", "T");
+  if (!s) return null;
+  const hasTz = /(Z|[+-]\d{2}:?\d{2})$/.test(s);
+  const d = new Date(hasTz ? s : s + "+05:30");
+  return isNaN(d) ? null : d;
+}
+function fmtIST(iso, withDate) {
+  const d = parseIST(iso);
+  if (!d) return "—";
+  const t = d.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: true, hour: "2-digit", minute: "2-digit" });
+  if (!withDate) return t;
+  const dt = d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short" });
+  return dt + " " + t;
+}
+function istParts(d) {
+  const p = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", weekday: "short",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+  }).formatToParts(d);
+  const g = t => (p.find(x => x.type === t) || {}).value;
+  return { weekday: g("weekday"), hour: +g("hour"), minute: +g("minute"), second: g("second") };
+}
+function MarketClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const p = istParts(now);
+  const mins = p.hour * 60 + p.minute;
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+  const open = dow >= 1 && dow <= 5 && mins >= 9 * 60 + 15 && mins < 15 * 60 + 30;
+  return (
+    <div className="mkt-clock" title="Indian market time · NSE session 9:15 AM – 3:30 PM IST (Mon–Fri)">
+      <span className={"dot " + (open ? "open" : "closed")} />
+      <b>{p.hour}:{p.minute}:{p.second} IST</b>
+      <span className="mkt-state">{open ? "market open" : "market closed"}</span>
+    </div>
+  );
+}
+function LiveBadge({ signals }) {
+  const sigs = Object.values(signals || {});
+  const live = sigs.find(s => s && !s.error && s.data_source && s.data_source !== "fixture");
+  const demo = sigs.some(s => s && !s.error && s.data_source === "fixture");
+  if (live) return <span className="chip live">● LIVE · {live.data_source}</span>;
+  if (demo) return <span className="chip demo">◐ DEMO data — not live</span>;
+  return <span className="chip">no data</span>;
+}
+
+// -------------------------------------------------------------------- app --
+function App() {
+  const [meta, setMeta] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [market, setMarket] = useState("NIFTY");   // tab: NIFTY | SENSEX | FINNIFTY
+  const [signals, setSignals] = useState({});        // symbol -> signal | {error}
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [updated, setUpdated] = useState(null);
+  const [tab, setTab] = useState("signal");
+  const timer = useRef(null);
+  const symbol = market;   // selected market symbol
+  const [autoOn, setAutoOn] = useState(true);
+  const [autoSec, setAutoSec] = useState(60);    // default: every 1 min (early entry needs a fast tick)
+  const [nextAt, setNextAt] = useState(null);   // timestamp of the next scheduled refresh
+  const [clock, setClock] = useState(Date.now()); // 1s tick for the countdown
+
+  useEffect(() => {
+    fetch("/api/meta").then(r => r.json()).then(setMeta).catch(() => setError("Could not load /api/meta - is the server running?"));
+    fetch("/api/status").then(r => r.json()).then(setStatus).catch(() => {});
+  }, []);
+
+  // Load NIFTY, SENSEX and FINNIFTY signals IN PARALLEL, automatically.
+  // force=true bypasses the server cache (first load); later ticks reuse the
+  // cache the background agent refreshes every 5 min.
+  const loadAll = useCallback(async (force) => {
+    const names = ["NIFTY", "SENSEX", "FINNIFTY"];
+    setLoading(true);
+    const results = await Promise.all(names.map(async name => {
+      try {
+        const res = await fetch("/api/signal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ symbol: name, provider: "upstox", refresh: force }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) return { error: data.error || ("HTTP " + res.status) };
+        return data;
+      } catch (e) {
+        return { error: e.message };
+      }
+    }));
+    const map = {};
+    names.forEach((name, i) => { map[name] = results[i]; });
+    setSignals(map);
+    setUpdated(Date.now());
+    setLoading(false);
+  }, [meta]);
+
+  // one-shot first load (parallel, reuses the server cache — the background
+  // poller refreshes it every 5 min, so page reloads don't hammer Upstox)
+  useEffect(() => {
+    if (!meta) return;
+    loadAll(false);
+  }, [meta, loadAll]);
+
+  // 1-second clock that drives the countdown chip
+  useEffect(() => {
+    const id = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Tell the server which market tab is active (POST /api/ui) so its
+  // background poller skips the per-stock Upstox API fetches while the
+  // Stocks tab is closed. Pings on every tab switch + every 60s.
+  useEffect(() => {
+    const ping = () => {
+      fetch("/api/ui", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ market }),
+      }).catch(() => {});
+    };
+    ping();
+    const id = setInterval(ping, 60 * 1000);
+    return () => clearInterval(id);
+  }, [market]);
+
+  // auto-refresh loop: self-scheduling (so the countdown is accurate and the
+  // interval is changeable live). Stop/Resume just toggles autoOn; changing
+  // the interval re-arms the next tick.
+  useEffect(() => {
+    if (!meta || !autoOn) {
+      setNextAt(null);
+      return;
+    }
+    setNextAt(Date.now() + autoSec * 1000);
+    const loop = () => {
+      loadAll(false);   // server cache — the background agent refreshes it
+      setNextAt(Date.now() + autoSec * 1000);
+      timer.current = setTimeout(loop, autoSec * 1000);
+    };
+    timer.current = setTimeout(loop, autoSec * 1000);
+    return () => clearTimeout(timer.current);
+  }, [meta, autoOn, autoSec, loadAll]);
+
+
+
+  const s = (symbol && signals[symbol]) || null;
+  const planActive = s && s.trade_plan && s.trade_plan.active;
+  const tabs = [
+    { id: "signal", label: "Signal", badge: s ? (s.direction === "BUY CALL" ? "🟢" : s.direction === "BUY PUT" ? "🔴" : "⚪") : null },
+    { id: "trade", label: "Live Trade", badge: planActive ? "⚡" : null },
+    { id: "analysis", label: "AI Analysis" },
+    { id: "news", label: "📰 Market News" },
+    { id: "global", label: "🌐 US / Global" },
+    { id: "chain", label: "Option Chain" },
+    { id: "learning", label: "Learning" },
+    { id: "about", label: "About" },
+  ];
+
+  return (
+    <div className="wrap">
+      <header>
+        <h1>Option Signal Bot <span>▸</span></h1>
+        <span className="sub">Multi-agent BUY signal test bench — NIFTY / SENSEX / FINNIFTY</span>
+        <div className="hdr-right">
+          <LiveBadge signals={signals} />
+          <MarketClock />
+        </div>
+      </header>
+
+      <div className="auto-bar">
+        <div className="seg" style={{ marginTop: 0, width: "fit-content" }}>
+          <button className={market === "NIFTY" ? "on" : ""} onClick={() => setMarket("NIFTY")}>NIFTY</button>
+          <button className={market === "SENSEX" ? "on" : ""} onClick={() => setMarket("SENSEX")}>SENSEX</button>
+          <button className={market === "FINNIFTY" ? "on" : ""} onClick={() => setMarket("FINNIFTY")}>FINNIFTY</button>
+        </div>
+        <div className="hint">
+          {loading ? "auto-loading NIFTY + SENSEX + FINNIFTY in parallel…"
+            : `auto-loaded NIFTY + SENSEX + FINNIFTY (parallel) · `
+              + (updated ? "updated " + fmtAge(Math.round((Date.now() - updated) / 1000)) : "—")
+              + " · source upstox · background agent refreshes every 5 min"}
+        </div>
+        <div className="auto-controls">
+          <select value={autoSec} onChange={e => setAutoSec(Number(e.target.value))}
+                  title="Auto-refresh interval">
+            <option value={30}>30 sec</option>
+            <option value={60}>1 min</option>
+            <option value={180}>3 min</option>
+            <option value={300}>5 min</option>
+            <option value={900}>15 min</option>
+            <option value={1800}>30 min</option>
+          </select>
+          <span className={"chip " + (autoOn ? "live" : "")}>
+            {autoOn
+              ? (nextAt ? "auto-refresh in " + fmtCountdown(Math.max(0, Math.round((nextAt - clock) / 1000))) : "auto-refresh…")
+              : "auto-refresh paused"}
+          </span>
+          <button onClick={() => setAutoOn(!autoOn)}>
+            {autoOn ? "⏸ Stop refresh" : "▶ Resume refresh"}
+          </button>
+          <button onClick={() => loadAll(true)}>Refresh now</button>
+        </div>
+      </div>
+
+      <div className={"status-line" + (error ? " error" : "")}>
+        {error && "⚠ " + error}
+      </div>
+
+      <div className="tabs">
+        {tabs.map(t => (
+          <button key={t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(t.id)}>
+            {t.badge ? t.badge + " " : ""}{t.label}
+          </button>
+        ))}
+      </div>
+
+      <>
+      {tab === "signal" && (
+        <>
+          {!s && !loading && !error && <div className="empty">Auto-loading signals in parallel…</div>}
+          {s && s.error && (
+            <div className="card warnings"><div className="w">⚠ {symbol} — {s.error}</div></div>
+          )}
+          {s && !s.error && (
+            <>
+              <div className="signal">
+                {s.withheld_reason && <div className="withheld">⚠ {s.withheld_reason}</div>}
+                <div className="signal-head">
+                  <DirectionBadge direction={s.direction} />
+                  <div className="kpis">
+                    <div className="kpi"><div className="k">Composite</div><div className="v">{sign(s.score)}{s.score.toFixed(3)}</div></div>
+                    <div className="kpi"><div className="k">Confidence</div><div className="v">{Math.round(s.confidence * 100)}%</div></div>
+                    <div className="kpi"><div className="k">Spot</div><div className="v">{fmt(s.spot, 2)}</div></div>
+                    {s.strike != null && <div className="kpi"><div className="k">Strike (ATM)</div><div className="v">{fmt(s.strike)}</div></div>}
+                    {s.expiry && <div className="kpi"><div className="k">Expiry</div><div className="v" style={{ fontSize: 14 }}>{s.expiry}</div></div>}
+                  </div>
+                </div>
+                <ScoreMeter score={s.score} />
+                <div className="chips">
+                  <span className="chip live">
+                    data: {s.data_source}
+                  </span>
+                  {s.symbol_meta && s.symbol_meta.exchange && <span className="chip">exchange: {s.symbol_meta.exchange}</span>}
+                  {s.data_cache && s.data_cache.cached && (
+                    <span className={"chip " + (s.data_cache.source === "nse" || s.data_cache.source === "bse" ? "live" : "demo")}>
+                      cached · {fmtAge(s.data_cache.age_seconds)} · {s.data_cache.source}
+                    </span>
+                  )}
+                  {s.risk_flags && s.risk_flags.map((f, i) => <span key={i} className="chip" style={{ color: "var(--amber)" }}>{f}</span>)}
+                </div>
+              </div>
+
+              {s.signals && Object.keys(s.signals).length > 0 && (
+                <>
+                  <h2 className="section">Signals by type</h2>
+                  <div className="siggrid">
+                    {[["technical", "Technical"], ["option_chain", "Option Chain"], ["price_action", "Price Action"], ["momentum", "Momentum"]].map(([key, label]) => {
+                      const sub = s.signals[key];
+                      if (!sub) return null;
+                      return (
+                        <div className="sig-card" key={key}>
+                          <div className="row">
+                            <span className="label">{sub.label || label}</span>
+                            <DirectionBadge direction={sub.direction} />
+                          </div>
+                          <div className="kpis2">
+                            <span>score <b>{sign(sub.score)}{sub.score.toFixed(3)}</b></span>
+                            <span>conf <b>{Math.round(sub.confidence * 100)}%</b></span>
+                          </div>
+                          {sub.summary && <p className="summary">{sub.summary}</p>}
+                          {sub.withheld_reason && <div className="withheld">⚠ {sub.withheld_reason}</div>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+
+              <h2 className="section">Agent votes</h2>
+              <div className="grid">
+                {s.agents.map(a => <AgentCard key={a.agent} a={a} />)}
+              </div>
+
+              {s.rationale && s.rationale.length > 0 && (
+                <>
+                  <h2 className="section">Rationale</h2>
+                  <div className="card"><ul className="rationale">{s.rationale.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
+                </>
+              )}
+
+              {s.warnings && s.warnings.length > 0 && (
+                <>
+                  <h2 className="section">Warnings</h2>
+                  <div className="card warnings">{s.warnings.map((w, i) => <div key={i} className="w">⚠ {w}</div>)}</div>
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {tab === "trade" && (
+        <LiveTradeTab plan={s && !s.error && s.trade_plan} rules={s && !s.error && s.trade_rules}
+          nextCandle={s && !s.error && s.next_candle}
+          scalp={s && !s.error && s.scalping}
+          refreshKey={updated} />
+      )}
+
+      {tab === "analysis" && (
+        s && !s.error && s.ai_analysis
+          ? <AiAnalysis a={s.ai_analysis} />
+          : <div className="empty">No AI analysis for {symbol} yet.</div>
+      )}
+
+      {tab === "news" && <MarketNewsTab />}
+
+      {tab === "global" && <GlobalMarketsTab />}
+
+      {tab === "chain" && symbol && (
+        <ChainTab symbol={symbol} auto={60}
+          symbols={(meta ? meta.symbols : []).filter(x => x.name === "NIFTY" || x.name === "SENSEX" || x.name === "FINNIFTY")}
+          onSymbol={setMarket} />
+      )}
+
+      {tab === "learning" && symbol && <LearningTab symbol={symbol} />}
+
+      {tab === "about" && <AboutTab meta={meta} status={status} />}
+      </>
+
+      <div className="foot">Educational tool — not investment advice. Options can expire worthless.</div>
+    </div>
+  );
+}
+
+function BuyRules({ rules }) {
+  if (!rules || !rules.evaluated) return null;
+  const blocked = (rules.blocks || []).filter(b => b.blocked);
+  const ok = rules.ok;
+  return (
+    <>
+      <h2 className="section">Buy rules — {rules.passed}/{rules.required} met ({rules.direction})</h2>
+      <div className={"card rules " + (ok ? "good" : "bad")}>
+        {rules.conditions.map((c, i) => (
+          <div key={i} className="rule-row">
+            <span className={"rule-mark " + (c.passed ? "pass" : c.na ? "na" : "fail")}>
+              {c.passed ? "✓" : c.na ? "—" : "✗"}
+            </span>
+            <span className="rule-name">{c.rule}</span>
+            <span className="rule-detail">{c.detail}</span>
+          </div>
+        ))}
+        {blocked.length > 0 && (
+          <div className="rules-blocks">
+            {blocked.map((b, i) => <div key={i} className="w">⛔ {b.rule} — {b.detail}</div>)}
+          </div>
+        )}
+        <div className={"rules-verdict " + (ok ? "ok" : "no")}>
+          {ok ? "✓ Buy criteria met — at least 3 of 5 conditions hold."
+             : "✗ Buy criteria NOT met — do not buy until the checklist clears."}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// Next-candle forecast card: driven by the server-side live learner, which
+// retrains on every auto-refresh and resolves its own past forecasts. Falls
+// back to a crude agent-score heuristic only when the model hasn't trained yet.
+function ForecastCard({ nextCandle, plan }) {
+  const dirColor = d => d === "UP" ? "var(--green)" : d === "DOWN" ? "var(--red)" : "var(--muted)";
+  const dirArrow = d => d === "UP" ? "▲" : d === "DOWN" ? "▼" : "◆";
+  const dirStyle = d => d === "UP"
+    ? { background: "rgba(34,197,94,0.15)", color: "var(--green)", border: "1px solid rgba(34,197,94,0.5)" }
+    : d === "DOWN"
+      ? { background: "rgba(239,68,68,0.15)", color: "var(--red)", border: "1px solid rgba(239,68,68,0.5)" }
+      : { background: "rgba(148,163,184,0.12)", color: "var(--muted)", border: "1px solid var(--border)" };
+
+  if (!nextCandle || !nextCandle.available) {
+    const ca = plan && plan.candle_analysis;
+    const ta = plan && plan.technical_analysis;
+    if (!ca && !ta) return null;
+    const caScore = ca ? ca.score : 0;
+    const taScore = ta ? ta.score : 0;
+    const avgScore = (caScore + taScore) / 2;
+    const dir = avgScore > 0.05 ? "BULLISH" : avgScore < -0.05 ? "BEARISH" : "NEUTRAL";
+    const movePts = Math.round(Math.abs(avgScore) * 30);
+    const ci = Math.min(90, Math.round((Math.abs(caScore) + Math.abs(taScore)) / 2 * 100));
+    return (
+      <div className="card">
+        <h2 className="section">Next 5-min candle prediction</h2>
+        <div className="kpis2">
+          <span>Direction <b style={{ color: dirColor(dir === "BULLISH" ? "UP" : dir === "BEARISH" ? "DOWN" : "FLAT") }}>{dir}</b></span>
+          <span>Est. move <b>{movePts} pts</b></span>
+          <span>Confidence <b>{ci}%</b></span>
+        </div>
+        <div className="summary">
+          Candle-pattern score: {caScore.toFixed(3)} &nbsp;·&nbsp; Technical score: {taScore.toFixed(3)}.
+          {dir !== "NEUTRAL" ? ` Favors ${dir}.` : " No clear edge."}
+          {nextCandle && !nextCandle.available && nextCandle.reason
+            ? ` Live model: ${nextCandle.reason}.` : ""}
+        </div>
+      </div>
+    );
+  }
+
+  const tr = nextCandle.track || {};
+  const pts = nextCandle.points || 0;
+  const conf = nextCandle.confidence != null ? Math.round(nextCandle.confidence * 100) : null;
+  const confPct = conf != null ? Math.min(100, Math.max(0, conf)) : null;
+  const confColor = confPct == null ? "var(--muted)" : confPct >= 60 ? "var(--green)" : confPct >= 45 ? "var(--amber)" : "var(--red)";
+  const trainedAt = fmtIST(nextCandle.trained_at);
+  const wins = tr.wins || 0;
+  const losses = (tr.resolved || 0) - wins;
+  return (
+    <div className="card">
+      <div className="row" style={{ marginBottom: 6 }}>
+        <h2 className="section" style={{ margin: 0 }}>Next {nextCandle.interval_label || "5 min"} candle forecast</h2>
+        <span className="chip live">self-trained · {nextCandle.samples} samples</span>
+      </div>
+      <div className="signal-head" style={{ marginTop: 2 }}>
+        <div className="badge" style={dirStyle(nextCandle.direction)}>
+          {dirArrow(nextCandle.direction)} {nextCandle.direction}
+        </div>
+        <div className="kpis">
+          <div className="kpi"><div className="k">Est. move</div>
+            <div className="v" style={{ color: dirColor(nextCandle.direction) }}>{pts > 0 ? "+" : ""}{pts} pts</div></div>
+          <div className="kpi"><div className="k">Predicted close</div><div className="v">{fmt(nextCandle.predicted_close)}</div></div>
+          <div className="kpi"><div className="k">Spot</div><div className="v">{fmt(nextCandle.spot, 2)}</div></div>
+          <div className="kpi"><div className="k">Confidence</div>
+            <div className="v" style={{ color: confColor }}>{conf != null ? conf + "%" : "—"}</div></div>
+        </div>
+      </div>
+      <div className="conf-bar"><div className="fill" style={{ width: (confPct || 0) + "%", background: confColor }} /></div>
+      <div className="chips" style={{ marginTop: 8 }}>
+        <span className="chip">predicted {trainedAt} IST · last candle {fmtIST(nextCandle.last_candle, true)} IST</span>
+        <span className="chip">P(up) {nextCandle.prob_up != null ? Math.round(nextCandle.prob_up * 100) + "%" : "—"}</span>
+        <span className={"chip " + (tr.win_rate != null && tr.win_rate >= 0.5 ? "live" : "")}>
+          self-track: {wins}W / {losses}L
+          {tr.win_rate != null ? " (" + Math.round(tr.win_rate * 100) + "%)" : " — learning…"}
+          {tr.mean_abs_error != null ? " · avg err " + tr.mean_abs_error + " pts" : ""}
+        </span>
+        {nextCandle.magnitude_scale && Math.abs(nextCandle.magnitude_scale - 1) > 0.05 && (
+          <span className="chip live">🎯 learned scale {nextCandle.magnitude_scale}x</span>
+        )}
+        {nextCandle.calibrated && <span className="chip" style={{ color: "var(--amber)" }}>⚖ calibrated</span>}
+      </div>
+      {nextCandle.note && <p className="summary">⚠ {nextCandle.note}</p>}
+      <p className="summary" style={{ fontSize: 11.5, color: "var(--muted)" }}>
+        Trained on live {nextCandle.interval_label || ""} candles — up to ~6 months of history, recency-weighted.
+        The model refits on every auto-refresh and learns from its own resolved forecasts (the self-track chip above).
+      </p>
+    </div>
+  );
+}
+
+function LiveTradeTab({ plan, rules, nextCandle, scalp, refreshKey }) {
+  const [history, setHistory] = useState(null);
+  useEffect(() => {
+    fetch("/api/trades", { cache: "no-store" })
+      .then(r => r.json()).then(d => setHistory(d))
+      .catch(() => setHistory({ trades: [], note: "history unavailable" }));
+  }, [refreshKey]);
+  if (!plan) return <div className="empty">Generate a signal first to see the live trade plan.</div>;
+  if (!plan.active) {
+    return (
+      <>
+        <BuyRules rules={rules} />
+        <div className="card">
+          <h2 className="section">Live Trade — inactive</h2>
+          <div className="withheld">⚠ {plan.reason}</div>
+          {plan.analysis && plan.analysis.map((a, i) => <p key={i} className="summary">{a}</p>)}
+        </div>
+        <ForecastCard nextCandle={nextCandle} plan={plan} />
+        <ScalpCard s={scalp} />
+        <TradeHistory history={history} />
+      </>
+    );
+  }
+  const prem = plan.premium || {};
+  const lv = plan.levels || {};
+  const g = plan.greeks || {};
+  const s = plan.seller || {};
+  const c = plan.confidence || {};
+  const f = v => (v == null ? "—" : fmt(v));
+  const f2 = v => (v == null ? "—" : fmt(v, 2));
+  return (
+    <div className="trade-plan">
+      <div className="signal">
+        <div className="signal-head">
+          <DirectionBadge direction={plan.direction} />
+          <div className="kpis">
+            <div className="kpi"><div className="k">Instrument</div><div className="v">{plan.symbol} {f(plan.strike)} {plan.side}</div></div>
+            <div className="kpi"><div className="k">Spot</div><div className="v">{fmt(plan.spot, 2)}</div></div>
+            <div className="kpi"><div className="k">Expiry</div><div className="v" style={{ fontSize: 14 }}>{plan.expiry}</div></div>
+            <div className="kpi"><div className="k">Confidence</div><div className="v">{Math.round((c.score || 0) * 100)}%</div></div>
+          </div>
+        </div>
+        <ScoreMeter score={c.composite || 0} />
+      </div>
+
+      <BuyRules rules={rules} />
+
+      <h2 className="section">Entry & levels</h2>
+      <div className="grid">
+        <div className="card">
+          <div className="label">Entry premium</div>
+          <div className="big">{f2(prem.entry)}</div>
+          {prem.bid != null && prem.ask != null && <div className="sub">bid {fmt(prem.bid, 2)} · ask {fmt(prem.ask, 2)}</div>}
+        </div>
+        <div className="card good">
+          <div className="label">Target — {lv.target_label || "next wall"}</div>
+          <div className="big">{f(lv.target_strike)} <span className="sub">({fmt(lv.target_points, 1)} pts)</span></div>
+          <div className="sub">premium est. {f2(prem.target)}</div>
+        </div>
+        <div className="card bad">
+          <div className="label">Stop loss — {lv.stop_label || "structural"}</div>
+          <div className="big">{f(lv.stop_strike)} <span className="sub">({fmt(lv.stop_points, 1)} pts)</span></div>
+          <div className="sub">premium stop {f2(prem.stop)}</div>
+        </div>
+        <div className="card">
+          <div className="label">Risk / Reward</div>
+          <div className="big">{f2(prem.risk)} / {f2(prem.reward)}</div>
+          <div className="sub">{lv.risk_reward ? "R:R " + lv.risk_reward : "—"}</div>
+        </div>
+      </div>
+
+      <h2 className="section">5 strikes to trade — buy price · target · stop</h2>
+      <div className="card">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left" }}>Strike</th>
+              <th>Buy Price</th><th>Bid / Ask</th>
+              <th>Target</th><th>Est. at Target</th>
+              <th>Stop</th><th>R:R</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(plan.strikes || []).map(sr => (
+              <tr key={sr.strike} className={sr.atm ? "major" : ""}>
+                <td style={{ textAlign: "left", fontWeight: 700 }}>{fmt(sr.strike)}{sr.atm ? " ◀ ATM" : ""}</td>
+                <td>{f2(sr.buy_price)}</td>
+                <td>{sr.bid != null && sr.ask != null ? fmt(sr.bid, 2) + " / " + fmt(sr.ask, 2) : "—"}</td>
+                <td>{f(sr.target_strike)} <span className="sub">({fmt(sr.target_points, 1)} pts)</span></td>
+                <td>{f2(sr.target_premium)}</td>
+                <td>{f2(sr.stop_premium)}</td>
+                <td>{sr.rr ? "1:" + sr.rr.toFixed(1) : "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="summary" style={{ fontSize: 12, marginTop: 8 }}>
+          Five strikes around the ATM for the {plan.side} side. Same target/stop spot levels
+          ({f(lv.target_strike)} / {f(lv.stop_strike)}) — the buy price, stop and est. profit at target
+          are re-priced per strike, so you can pick the strike whose premium fits your risk.
+        </p>
+      </div>
+
+      <h2 className="section">Decision confidence</h2>
+      <div className="card">
+        <div className="row">
+          <span className="label">score {sign(c.composite || 0)}{Math.abs(c.composite || 0).toFixed(3)}</span>
+          <span className="label">confidence {Math.round((c.score || 0) * 100)}%</span>
+        </div>
+        {c.summary && <p className="summary">{c.summary}</p>}
+      </div>
+
+      <h2 className="section">Greeks</h2>
+      <div className="card">
+        <div className="kpis2">
+          <span>delta <b>{g.delta != null ? g.delta.toFixed(3) : "—"}</b></span>
+          <span>gamma <b>{g.gamma != null ? g.gamma.toFixed(4) : "—"}</b></span>
+          <span>theta <b>{g.theta != null ? g.theta.toFixed(2) : "—"}</b></span>
+          <span>vega <b>{g.vega != null ? g.vega.toFixed(2) : "—"}</b></span>
+          <span>ATM IV <b>{g.atm_iv != null ? Math.round(g.atm_iv * 100) + "%" : "—"}</b></span>
+        </div>
+        {g.net_delta_lots != null && (
+          <p className="summary">Chain net delta {oiCr(Math.abs(g.net_delta_lots))} {g.net_delta_lots >= 0 ? "long" : "short"} (writer view)
+            {g.gamma_flip_strike != null ? " · gamma flip " + fmt(g.gamma_flip_strike) : ""}</p>
+        )}
+      </div>
+
+      <h2 className="section">Seller positioning & stop-loss map</h2>
+      <div className="card">
+        <div className="row">
+          <span className="label">Put wall {f(s.pe_wall)}</span>
+          <span className="label">Call wall {f(s.ce_wall)}</span>
+          <span className="label">Flow {s.flow_direction || "—"}</span>
+        </div>
+        {(s.pe_sl_trigger || s.ce_sl_trigger) && (
+          <p className="summary">
+            Puts defend {f(s.pe_defense)} (SL trigger {f(s.pe_sl_trigger)})
+            &nbsp;·&nbsp; Calls defend {f(s.ce_defense)} (SL trigger {f(s.ce_sl_trigger)})
+          </p>
+        )}
+      </div>
+
+      <ForecastCard nextCandle={nextCandle} plan={plan} />
+
+      <h2 className="section">Analysis</h2>
+      <div className="card"><ul className="rationale">{(plan.analysis || []).map((a, i) => <li key={i}>{a}</li>)}</ul></div>
+
+      {plan.warnings && plan.warnings.length > 0 && (
+        <>
+          <h2 className="section">Warnings</h2>
+          <div className="card warnings">{plan.warnings.map((w, i) => <div key={i} className="w">⚠ {w}</div>)}</div>
+        </>
+      )}
+
+      <ScalpCard s={scalp} />
+      <TradeHistory history={history}
+        title={"Live trade history — " + (history ? history.trades.length : 0)}
+        note="Live signals only (your real-time trades). Training/backtest trades are in the Learning tab." />
+    </div>
+  );
+}
+
+function TradeHistory({ history, title, note }) {
+  if (!history || !history.trades || history.trades.length === 0) return null;
+  title = title || "Trade history — past & present (" + history.trades.length + ")";
+  const st = {
+    win: { t: "🟢 WIN", c: "var(--green)" },
+    loss: { t: "🔴 LOSS", c: "var(--red)" },
+    expired: { t: "💤 EXPIRED", c: "var(--amber)" },
+    open: { t: "⏳ OPEN", c: "var(--amber)" },
+  };
+  const fmt = v => (v == null ? "—" : Number(v).toLocaleString("en-IN", { maximumFractionDigits: 1 }));
+  const time = ts => (ts || "").replace("T", " ").slice(0, 16);
+  return (
+    <>
+      <h2 className="section">{title}</h2>
+      <div className="card">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th style={{ textAlign: "left" }}>Entered</th>
+              <th style={{ textAlign: "left" }}>Trade</th>
+              <th>Spot</th><th>Target</th><th>Stop</th>
+              <th>Status</th><th>Refreshes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {history.trades.map((t, i) => {
+              const s = st[t.status] || st.open;
+              return (
+                <tr key={i} className="major">
+                  <td style={{ textAlign: "left", whiteSpace: "nowrap", fontSize: 12.5 }}>{time(t.entered_at)}</td>
+                  <td style={{ textAlign: "left" }}>
+                    <b>{t.direction === "BUY CALL" ? "🟢" : "🔴"} {t.symbol}</b> {fmt(t.strike)} {t.direction === "BUY CALL" ? "CE" : "PE"}
+                  </td>
+                  <td>{fmt(t.spot)}</td>
+                  <td>{fmt(t.target)}</td>
+                  <td>{fmt(t.stop)}</td>
+                  <td style={{ color: s.c, fontWeight: 700 }}>{s.t}
+                    {t.direction_win === false && <span style={{ color: "var(--red)" }}> (dir ✗)</span>}
+                    {t.direction_win === true && <span style={{ color: "var(--green)" }}> (dir ✓)</span>}
+                  </td>
+                  <td>{t.refreshes > 1 ? t.refreshes + "×" : "1"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="summary" style={{ fontSize: 12, marginTop: 8 }}>
+          {note || history.note || ""} Each row is one distinct trade (same symbol / direction / strike / target / stop collapsed) — refreshes column shows how many identical signals were folded into it.
+        </p>
+      </div>
+    </>
+  );
+}
+
+function GlobalMarketsTab() {
+  const [data, setData] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = (force) => {
+    if (busy) return;
+    setBusy(true);
+    fetch("/api/global-markets" + (force ? "?refresh=1" : ""), { cache: "no-store" })
+      .then(r => r.json())
+      .then(setData)
+      .catch(() => setData({ ok: false, note: "could not reach the global markets agent" }))
+      .finally(() => setBusy(false));
+  };
+  useEffect(() => { load(false); }, []);
+  if (!data) return <div className="empty">Loading global dashboard…</div>;
+  const v = data.verdict || {};
+  const rows = data.rows || [];
+  const chain = data.chain || [];
+  const fmtChg = (x) => x == null ? "—" : (x >= 0 ? "+" : "") + x.toFixed(2) + "%";
+  const biasCls = (v.bias === "🟢" ? "bullish" : v.bias === "🔴" ? "bearish" : "neutral");
+  return (
+    <div>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <button className="primary" onClick={() => load(true)} disabled={busy}>
+          {busy ? "Refreshing…" : "🔄 Refresh global dashboard"}
+        </button>
+        <span className="hint">
+          US + global tape → NIFTY opening bias · Yahoo public quotes ·
+          {data.fetched_at ? " fetched " + data.fetched_at + " IST" : ""}
+        </span>
+      </div>
+
+      {data.note && <div className="withheld">ℹ {data.note}</div>}
+      {!data.ok && <div className="card warnings"><div className="w">⚠ {data.note || "global feed unavailable"}</div></div>}
+
+      {/* verdict banner */}
+      <div className="card" style={{ marginBottom: 18, padding: 16 }}>
+        <div className="row" style={{ marginBottom: 6 }}>
+          <span className="label">Global verdict for NIFTY</span>
+          <span className={"bias " + biasCls}>{v.bias} {v.label || "Neutral"}</span>
+        </div>
+        {v.summary && <p className="summary" style={{ marginTop: 4, color: "var(--text)", fontSize: 13.5 }}>{v.summary}</p>}
+      </div>
+
+      {/* indicator table */}
+      <h2 className="section">Indicator dashboard</h2>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+          <thead>
+            <tr style={{ color: "var(--muted)", textAlign: "left" }}>
+              <th style={{ padding: "6px 10px" }}>Indicator</th>
+              <th style={{ padding: "6px 10px" }}>Session</th>
+              <th style={{ padding: "6px 10px" }}>Current</th>
+              <th style={{ padding: "6px 10px" }}>1d</th>
+              <th style={{ padding: "6px 10px" }}>1w</th>
+              <th style={{ padding: "6px 10px" }}>Impact on NIFTY</th>
+              <th style={{ padding: "6px 10px" }}>How it works</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(r => (
+              <tr key={r.key} style={{ borderTop: "1px solid var(--line, #333)" }}>
+                <td style={{ padding: "8px 10px", whiteSpace: "nowrap", fontWeight: 600 }}>
+                  {r.label} <span className="bias">{r.bias}</span>
+                </td>
+                <td style={{ padding: "8px 10px", whiteSpace: "nowrap", color: "var(--muted)", fontSize: 12 }}>
+                  {r.session || "—"}
+                </td>
+                <td style={{ padding: "8px 10px", whiteSpace: "nowrap" }}>
+                  {r.price != null ? fmt(r.price, r.key === "us10y" || r.key === "usd_inr" ? 2 : 2) : "—"}
+                  {r.key === "us10y" && r.price != null ? "%" : ""}
+                </td>
+                <td style={{ padding: "8px 10px", whiteSpace: "nowrap" }}>{fmtChg(r.day_chg_pct)}</td>
+                <td style={{ padding: "8px 10px", whiteSpace: "nowrap" }}>{fmtChg(r.week_chg_pct)}</td>
+                <td style={{ padding: "8px 10px" }}>{r.impact}</td>
+                <td style={{ padding: "8px 10px", color: "var(--muted)", fontSize: 12.5 }}>{r.why}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* causal chain */}
+      {chain.length > 0 && (
+        <>
+          <h2 className="section">How to read it — the chain</h2>
+          <div className="card">
+            <ul className="rationale">{chain.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MarketNewsTab() {
+  const [data, setData] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = (force) => {
+    if (busy) return;
+    setBusy(true);
+    fetch("/api/news/event" + (force ? "?refresh=1" : ""), { cache: "no-store" })
+      .then(r => r.json())
+      .then(setData)
+      .catch(() => setData({ ok: false, note: "could not reach the event news agent" }))
+      .finally(() => setBusy(false));
+  };
+  useEffect(() => { load(false); }, []);
+  if (!data) return <div className="empty">Loading market news…</div>;
+  const m = data.market || {};
+  const biasCls = (m.bias || "NEUTRAL").toLowerCase();
+  const ev = data.events || [];
+  const sug = data.suggested || [];
+  return (
+    <div>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <button className="primary" onClick={() => load(true)} disabled={busy}>
+          {busy ? "Scanning news…" : "🔄 Refresh market news"}
+        </button>
+        <span className="hint">
+          major events (PM speech, RBI, budget, Fed, crude, elections, earnings…)
+          from Google News RSS · {data.fetched_at ? "fetched " + data.fetched_at + " IST" : ""}
+        </span>
+      </div>
+
+      {data.note && <div className="withheld">ℹ {data.note}</div>}
+      {!data.ok && <div className="card warnings"><div className="w">⚠ {data.note || "news feed unavailable"}</div></div>}
+
+      {/* market tape banner */}
+      <div className="card" style={{ marginBottom: 18 }}>
+        <div className="row">
+          <span className="label">Market tape today</span>
+          <span className={"bias " + biasCls}>{m.bias || "NEUTRAL"}</span>
+        </div>
+        {m.headline && <p className="summary" style={{ marginTop: 8, color: "var(--text)", fontSize: 13.5 }}>{m.headline}</p>}
+        <p className="summary">
+          sentiment {(m.sentiment >= 0 ? "+" : "") + (m.sentiment || 0).toFixed(2)} · {m.count || 0} headlines
+        </p>
+      </div>
+
+      {/* major events */}
+      <h2 className="section">Major events detected</h2>
+      {ev.length === 0 && <div className="empty" style={{ padding: "24px 0" }}>No major event detected in the last 48h — the tape read above is the current picture.</div>}
+      {ev.map(e => (
+        <div className="ai-card" key={e.id} style={{ marginBottom: 14 }}>
+          <div className="row" style={{ marginBottom: 8 }}>
+            <span className="an-verdict">{e.icon} {e.name}</span>
+            <span className={"bias " + (e.market_bias || "NEUTRAL").toLowerCase()}>{e.market_bias || "NEUTRAL"} bias</span>
+          </div>
+          <p className="ai-narr">{e.summary}</p>
+          <div className="bo-news">
+            <div className="head">
+              <span className="ai-sec">Headlines</span>
+              <span className="chip" style={{ marginLeft: 8 }}>intensity {e.score}</span>
+            </div>
+            {(e.headlines || []).slice(0, 4).map((h, i) => (
+              <div className="headline" key={i}>
+                <b>{h.source || "news"}:</b> {h.title}
+                {h.date && <span style={{ color: "var(--muted)", fontSize: 11.5 }}> · {h.date}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {/* suggested stocks */}
+      <h2 className="section">Stocks this event touches</h2>
+      {sug.length === 0 && <div className="empty" style={{ padding: "24px 0" }}>No suggestions — no live event to map.</div>}
+      <div className="bo-grid">
+        {sug.map(s => (
+          <div className="card" key={s.symbol} style={{ marginBottom: 6 }}>
+            <div className="row">
+              <span className="bo-sym">{s.symbol}</span>
+              {s.in_watchlist
+                ? <span className="chip live">in watchlist</span>
+                : <span className="chip">not in watchlist</span>}
+            </div>
+            <p className="summary" style={{ marginTop: 6 }}>{s.reason}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LearningTab({ symbol }) {
+  const [data, setData] = useState(null);
+  const [test, setTest] = useState(null);
+  const [testing, setTesting] = useState(false);
+  const [trainHist, setTrainHist] = useState(null);
+  const refresh = () => fetch("/api/learning").then(r => r.json()).then(setData).catch(() => {});
+  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    fetch("/api/trades?scope=training", { cache: "no-store" })
+      .then(r => r.json()).then(setTrainHist).catch(() => setTrainHist({ trades: [] }));
+  }, [test]);
+  const runTest = async () => {
+    setTesting(true); setTest(null);
+    try {
+      const res = await fetch("/api/learning/self-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol, provider: "upstox" }),
+      });
+      const r = await res.json();
+      setTest(r);
+      refresh();
+    } catch (e) {
+      setTest({ ok: false, reason: e.message });
+    } finally {
+      setTesting(false);
+    }
+  };
+  if (!data) return <div className="empty">Loading learning stats…</div>;
+  const ll = data.live_learner;
+  const llActive = ll && (ll.enabled || Object.keys(ll.models || {}).length > 0);
+  // the prediction journal and the live model are independent: the live model
+  // section stays visible even when the journal file is disabled
+  if (!data.enabled && !llActive)
+    return <div className="empty">Self-learning is disabled (LEARNING_FILE empty).</div>;
+  const journalOn = !!data.enabled;
+  const o = data.outcomes || {};
+  return (
+    <div className="trade-plan">
+      {journalOn && (<>
+      <div className="row" style={{ marginBottom: 14 }}>
+        <button className="primary" onClick={runTest} disabled={testing}>
+          {testing ? "Running self-test…" : "▶ Run self-test on past data"}
+        </button>
+        <span className="hint">replays ~10 months of real daily candles through the candle + technical
+          agents, scores each day's prediction, and backfills both BUY CALL and BUY PUT
+          results into the journal below</span>
+      </div>
+
+      {test && (
+        <div className={"card " + (test.ok ? (test.win_rate != null && test.win_rate >= 0.5 ? "good" : "bad") : "bad")} style={{ marginBottom: 18 }}>
+          <div className="row">
+            <span className="label">Self-test on {test.candles} candles — {test.predictions} predictions</span>
+          </div>
+          {!test.ok && <p className="summary">{test.reason}</p>}
+          {test.ok && (
+            <>
+              <p className="summary">
+                target/stop: <b>{test.wins}W</b> · <b>{test.losses}L</b> · {test.expired}X
+                {test.win_rate != null && <> — win rate <b>{Math.round(test.win_rate * 100)}%</b></>}
+                &nbsp;· direction win rate {test.direction_win_rate != null ? Math.round(test.direction_win_rate * 100) + "%" : "n/a"}
+              </p>
+              <p className="summary">
+                backfilled <b>{test.backfilled}</b> predictions into the journal
+                {test.weights_active ? " — learned weights now ACTIVE" : ""}
+                {test.calibration_active ? " — confidence calibration now ACTIVE" : ""}
+              </p>
+              <p className="summary">Technical-only self-test (candle + TA agents) — no historical option-chain OI is available.</p>
+            </>
+          )}
+        </div>
+      )}
+      </>)}
+
+      {journalOn && (
+      <>
+      <h2 className="section">Prediction journal</h2>
+      <div className="grid">
+        <div className="card">
+          <div className="label">Predictions</div>
+          <div className="big">{data.total}</div>
+          <div className="sub">{data.resolved} resolved</div>
+        </div>
+        <div className="card">
+          <div className="label">Target/stop win rate</div>
+          <div className={"big " + (data.outcome_win_rate != null && data.outcome_win_rate >= 0.5 ? "good" : "bad")}>
+            {data.outcome_win_rate != null ? Math.round(data.outcome_win_rate * 100) + "%" : "—"}
+          </div>
+          <div className="sub">{o.win || 0}W · {o.loss || 0}L · {o.expired || 0}X</div>
+        </div>
+        <div className="card">
+          <div className="label">Direction win rate</div>
+          <div className={"big " + (data.direction_win_rate != null && data.direction_win_rate >= 0.5 ? "good" : "bad")}>
+            {data.direction_win_rate != null ? Math.round(data.direction_win_rate * 100) + "%" : "—"}
+          </div>
+          <div className="sub">{data.direction_evaluated || 0} evaluated</div>
+        </div>
+      </div>
+
+      <h2 className="section">Learned per direction</h2>
+      <p className="summary">Calls and puts are trained separately — each side gets its own win rate,
+        its own learned agent blend and its own confidence calibration, so one side's track record never
+        distorts the other's.</p>
+      <div className="grid">
+        {["BUY CALL", "BUY PUT"].map(d => {
+          const bd = (data.by_direction || {})[d] || {};
+          const o = bd.outcomes || {};
+          return (
+            <div key={d} className={"card " + (bd.outcome_win_rate != null && bd.outcome_win_rate >= 0.5 ? "good" : "bad")}>
+              <div className="label">{d}</div>
+              <div className="big">{bd.total || 0}</div>
+              <div className="sub">{bd.resolved || 0} resolved</div>
+              <div className="row" style={{ marginTop: 10, fontSize: 12.5 }}>
+                <span className="rule-detail">
+                  target/stop win rate{" "}
+                  <b className={bd.outcome_win_rate != null && bd.outcome_win_rate >= 0.5 ? "pos-delta" : "neg-delta"}>
+                    {bd.outcome_win_rate != null ? Math.round(bd.outcome_win_rate * 100) + "%" : "—"}
+                  </b>{" "}
+                  ({o.win || 0}W · {o.loss || 0}L · {o.expired || 0}X)
+                </span>
+                <span className="rule-detail">
+                  direction{" "}
+                  <b className={bd.direction_win_rate != null && bd.direction_win_rate >= 0.5 ? "pos-delta" : "neg-delta"}>
+                    {bd.direction_win_rate != null ? Math.round(bd.direction_win_rate * 100) + "%" : "—"}
+                  </b>{" "}
+                  ({bd.direction_evaluated || 0} eval)
+                </span>
+              </div>
+              <div className="chips" style={{ marginTop: 8 }}>
+                <span className={"chip " + (bd.weights_active ? "live" : "")}>
+                  weights: {bd.weights_active ? "ACTIVE" : "learning…"}
+                </span>
+                <span className={"chip " + (bd.calibration_active ? "live" : "")}>
+                  calibration: {bd.calibration_active ? "ACTIVE" : "learning…"}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      </>)}
+
+      {ll && (
+        <>
+          <h2 className="section">Live model — trains on every refresh</h2>
+          <div className="card">
+            {!data.live_learner.enabled && Object.keys(data.live_learner.models || {}).length === 0 && (
+              <p className="summary">Disabled (LIVE_LEARNER_FILE empty) — no model state in memory.</p>
+            )}
+            {data.live_learner.enabled && Object.keys(data.live_learner.models || {}).length === 0 && (
+              <p className="summary">No forecasts yet — press Generate Signal (or turn on auto-refresh) and the
+                model trains on the freshest candles and predicts the next candle.</p>
+            )}
+            {Object.keys(data.live_learner.models || {}).length > 0 && Object.entries(data.live_learner.models).map(([key, m]) => {
+              const tr = (data.live_learner.track || {})[key] || {};
+              const wins = tr.wins || 0;
+              const losses = (tr.resolved || 0) - wins;
+              const bd = tr.by_direction || {};
+              const sideTxt = ["UP", "DOWN", "FLAT"].filter(d => bd[d]).map(d =>
+                `${d} ${bd[d].wins}W/${bd[d].resolved - bd[d].wins}L (${Math.round(bd[d].win_rate * 100)}%)`
+              ).join(" · ");
+              return (
+                <div key={key} className="rule-row">
+                  <span className="rule-name">{m.symbol} · {m.interval}</span>
+                  <span className="rule-detail">
+                    {m.samples} samples · predicted {m.trained_at ? fmtIST(m.trained_at, true) + " IST" : "—"}
+                    {m.history && m.history.start
+                      ? ` · trained on ${m.history.start.slice(0, 10)} → ${(m.history.end || "").slice(0, 10)}`
+                      : ""}
+                    {tr.win_rate != null
+                      ? ` · self-track ${wins}W/${losses}L (${Math.round(tr.win_rate * 100)}%)`
+                      : " · no resolved forecasts yet"}
+                    {sideTxt ? ` · ${sideTxt}` : ""}
+                    {tr.mean_abs_error != null ? ` · avg err ${tr.mean_abs_error} pts` : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="summary">A small ridge + logistic model that trains on up to ~6 months of candles
+            (5-minute via Upstox, daily otherwise), with recency-weighted fits so the current regime counts most
+            while all the history still trains. It refits on every auto-refresh, predicts the next candle's
+            direction and points move, resolves each forecast against the candle that actually follows (the win
+            rate above is its own track record, split into UP vs DOWN vs FLAT so both sides of the market are
+            trained and measured), and calibrates its probability from the realized up-rate of the training bins.</p>
+        </>
+      )}
+
+      {journalOn && trainHist && trainHist.trades && trainHist.trades.length > 0 && (
+        <TradeHistory history={trainHist}
+          title={"Training trades — self-test backfill (" + trainHist.trades.length + ")"}
+          note="Backfilled by the walk-forward self-test on past data — these are training records used to learn agent weights and calibration, not live signals." />
+      )}
+
+      {journalOn && (
+      <>
+      <h2 className="section">What the bot is learning</h2>
+      <div className="card">
+        <div className="row">
+          <span className={"chip " + (data.weights_active ? "live" : "")}>
+            learned agent weights: {data.weights_active ? "ACTIVE" : "not yet"}
+          </span>
+          <span className={"chip " + (data.calibration_active ? "live" : "")}>
+            confidence calibration: {data.calibration_active ? "ACTIVE" : "not yet"}
+          </span>
+        </div>          <p className="summary">The bot records every directional signal — BUY CALL and BUY PUT — re-scores it
+          against the candles that follow (target hit / stop hit / direction right), then re-weights the agents
+          that were right and pulls confidence toward the realized win rate of its own predictions. Calls and
+          puts learn SEPARATELY: each side keeps its own track record, agent blend and confidence calibration,
+          so an uptrend full of call signals never hides what the bot knows about puts (and vice versa). It needs
+          a few days of signals before these kick in (10 resolved predictions combined, 5 per direction, 5 per
+          confidence bucket).</p>
+      </div>
+
+      {data.agents && Object.keys(data.agents).length > 0 && (
+        <>
+          <h2 className="section">Per-agent accuracy</h2>
+          <div className="card">
+            {Object.entries(data.agents).map(([agent, d]) => (
+              <div key={agent} className="agent-row">
+                <span className="name">{agent}</span>
+                <span className="score">{Math.round(d.rate * 100)}% <span className="sub">({d.wins}/{d.n})</span></span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {data.recent && data.recent.length > 0 && (
+        <>
+          <h2 className="section">Recent predictions</h2>
+          <div className="card">
+            {data.recent.map((e, i) => (
+              <div key={i} className="rule-row">
+                <span className={"rule-mark " + (e.outcome === "win" ? "pass" : e.outcome === "loss" ? "fail" : "na")}>
+                  {e.outcome === "win" ? "✓" : e.outcome === "loss" ? "✗" : e.outcome === "expired" ? "·" : "…"}
+                </span>
+                <span className="rule-name">{e.symbol} {e.direction} @ {fmt(e.strike)}</span>
+                <span className="rule-detail">{e.ts} · conf {Math.round((e.confidence || 0) * 100)}% · spot {fmt(e.spot)}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      </>)}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
